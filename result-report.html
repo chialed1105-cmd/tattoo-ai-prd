@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tattoo AI · Report preview</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.45 system-ui,sans-serif; color: #f5f5f8; background: #0e0e11; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible + span { outline: 2px solid #ff94a5; outline-offset: 3px; }
+  button:disabled { cursor: default; }
+  .phone { position: relative; max-width: 420px; min-height: 100svh; margin: auto; padding: 12px 18px 24px; display: flex; flex-direction: column; gap: 24px; background: #0e0e11; }
+  header { min-height: 48px; position: relative; display: grid; place-items: center; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  .back { position: absolute; left: 5px; font-size: 1.7rem; line-height: 1; color: #e9e9ef; }
+  .more { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 1.4rem; }
+  .more:hover, .more[aria-expanded="true"] { background: #292830; }
+  .menu { position: absolute; z-index: 1; top: 50px; right: 0; border: 1px solid #393741; border-radius: 12px; background: #24232b; padding: 4px; box-shadow: 0 8px 28px #0009; }
+  .menu button { border: 0; background: transparent; border-radius: 8px; color: inherit; padding: 12px 36px 12px 14px; text-align: left; }
+  .menu button:hover { background: #36343e; }
+  .art { width: 100%; min-height: 230px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 18px; overflow: hidden; background: #201f29; }
+  .art img { width: 100%; height: auto; display: block; }
+  .prompt { padding: 12px 14px; color: #ebebef; border: 1px solid #393840; background: #1c1b22; border-radius: 14px; margin: 0; }
+  .save { align-self: center; text-align: center; margin-top: auto; color: #dddde4; padding-top: 16px; }
+  .save span { border-radius: 50%; width: 54px; height: 54px; background: #f6f6f8; color: #15151a; display: grid; place-items: center; margin: 0 auto 6px; }
+  dialog { width: min(420px, 100%); max-width: 100%; max-height: calc(100% - 12px); border: 1px solid #32313a; background: #17171d; color: inherit; }
+  dialog::backdrop { background: #000a; }
+  .sheet { inset: auto 0 0; margin: 0 auto; padding: 12px 16px 16px; border-radius: 20px 20px 0 0; overflow: auto; }
+  .handle { width: 34px; height: 4px; margin: 0 auto 9px; border-radius: 4px; background: #53535e; }
+  h2 { font-size: 1.2rem; margin: 0; text-align: center; }
+  .intro { color: #b9b8c4; text-align: center; margin: 5px 0 12px; }
+  fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0; border: 0; margin: 0 0 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label.choice { position: relative; cursor: pointer; }
+  label.choice span { display: grid; min-height: 40px; height: 100%; place-items: center; text-align: center; line-height: 1.2; font-size: 13px; padding: 6px 8px; border-radius: 9px; border: 1px solid #3f3e48; background: #24242d; }
+  label.choice input:checked + span { background: #412833; border-color: #f68396; }
+  .reason-label { display: block; font-size: 13px; margin-bottom: 4px; }
+  textarea { width: 100%; background: #22222a; border: 1px solid #42414b; border-radius: 9px; color: inherit; resize: vertical; min-height: 56px; padding: 8px 10px; }
+  .submit { width: 100%; border: 0; min-height: 44px; border-radius: 24px; background: #f4f4f6; color: #19191f; font-weight: 700; margin-top: 8px; }
+  .report-error { color: #ffa7b3; font-size: 13px; margin: 5px 0 0; }
+  .submit:disabled { color: #b7b6c0; background: #404048; }
+  .done { width: min(320px, calc(100% - 28px)); border-radius: 16px; padding: 22px; text-align: center; }
+  .done p { color: #c9c9d0; }
+  .tick { display: grid; place-items: center; width: 32px; height: 32px; margin: 0 auto 12px; border-radius: 9px; background: #137849; color: white; font-size: 20px; }
+</style>
+<main class="phone">
+  <header>
+    <span class="back" aria-hidden="true">‹</span>
+    <h1>Result</h1>
+    <button type="button" class="more" id="more" aria-label="More" aria-expanded="false" aria-controls="actions">•••</button>
+    <div class="menu" id="actions" hidden><button type="button" id="report">⚠ &nbsp;Report</button></div>
+  </header>
+  <div class="art"><img src="assets/result-report-fly-away.jpg" alt="Fly Away lettering tattoo on the upper chest"></div>
+  <p class="prompt">Fine-line “Fly Away” lettering in black ink, with flowing calligraphy and balanced spacing.</p>
+  <div class="save"><span aria-hidden="true">↓</span>Save</div>
+</main>
+<dialog class="sheet" id="sheet" aria-labelledby="report-title">
+  <div class="handle" aria-hidden="true"></div>
+  <h2 id="report-title">Report</h2>
+  <p class="intro">Why are you reporting this content?</p>
+  <form id="form">
+    <fieldset>
+      <legend class="sr">Report type</legend>
+      <label class="choice"><input class="sr" type="radio" name="type" value="sexual"><span>Sexual content or nudity</span></label>
+      <label class="choice"><input class="sr" type="radio" name="type" value="violence"><span>Violence or gore</span></label>
+      <label class="choice"><input class="sr" type="radio" name="type" value="hate"><span>Hate or discrimination</span></label>
+      <label class="choice"><input class="sr" type="radio" name="type" value="privacy"><span>Privacy violation</span></label>
+      <label class="choice"><input class="sr" type="radio" name="type" value="other"><span>Other</span></label>
+    </fieldset>
+    <label class="reason-label" for="reason" id="reason-label">Tell us more (optional)</label>
+    <textarea id="reason" name="reason" rows="2" placeholder="Describe the issue" maxlength="500"></textarea>
+    <p class="report-error" id="report-error" role="alert" hidden>Couldn’t send your report. Try again.</p>
+    <button class="submit" id="submit" type="submit" disabled>Submit</button>
+  </form>
+</dialog>
+<dialog class="done" id="done" aria-labelledby="success-title">
+  <span class="tick" aria-hidden="true">✓</span>
+  <h2 id="success-title">Report sent successfully</h2>
+  <p>Thanks for letting us know. We’ll review your report.</p>
+  <form method="dialog"><button type="submit" class="submit">Done</button></form>
+</dialog>
+<script>
+  const more = document.querySelector('#more');
+  const actions = document.querySelector('#actions');
+  const report = document.querySelector('#report');
+  const sheet = document.querySelector('#sheet');
+  const done = document.querySelector('#done');
+  const form = document.querySelector('#form');
+  const reason = document.querySelector('#reason');
+  const reasonLabel = document.querySelector('#reason-label');
+  const submit = document.querySelector('#submit');
+  let sending = false;
+
+  function toggleMenu(open) {
+    actions.hidden = !open;
+    more.setAttribute('aria-expanded', String(open));
+    if (open) report.focus();
+  }
+
+  function updateSubmit() {
+    const type = form.elements.type.value;
+    reasonLabel.textContent = type === 'other' ? 'Tell us more (required)' : 'Tell us more (optional)';
+    submit.disabled = sending || !((type && type !== 'other') || reason.value.trim());
+  }
+
+  more.addEventListener('click', () => toggleMenu(actions.hidden));
+  document.addEventListener('click', event => {
+    if (!actions.hidden && !actions.contains(event.target) && !more.contains(event.target)) toggleMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !actions.hidden) {
+      toggleMenu(false);
+      more.focus();
+    }
+  });
+  report.addEventListener('click', () => {
+    toggleMenu(false);
+    form.reset();
+    document.querySelector('#report-error').hidden = true;
+    updateSubmit();
+    sheet.showModal();
+  });
+  form.addEventListener('input', updateSubmit);
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet && !sending) {
+      const box = sheet.getBoundingClientRect();
+      if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right) sheet.close();
+    }
+  });
+  sheet.addEventListener('cancel', event => {
+    if (sending) event.preventDefault();
+  });
+  sheet.addEventListener('close', () => { if (!done.open) more.focus(); });
+  done.addEventListener('close', () => more.focus());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    sending = true;
+    updateSubmit();
+    submit.textContent = 'Sending…';
+    // The requirements preview simulates the service response.
+    window.setTimeout(() => {
+      sheet.close();
+      done.showModal();
+      sending = false;
+      submit.textContent = 'Submit';
+      updateSubmit();
+    }, 280);
+  });
+
+  const examples = {
+    result: {},
+    menu: {menu: true},
+    empty: {sheet: true},
+    preset: {type: 'violence'},
+    'custom-only': {reason: 'The design includes someone’s personal information.'},
+    'other-empty': {type: 'other'},
+    'other-filled': {type: 'other', reason: 'This design includes personal information.'},
+    sending: {type: 'violence', sending: true},
+    success: {done: true},
+    failed: {type: 'other', reason: 'This design includes personal information.', failed: true},
+  };
+  const stateName = new URLSearchParams(window.location.search).get('state');
+  if (Object.hasOwn(examples, stateName)) {
+    const state = examples[stateName];
+    if (state.menu) toggleMenu(true);
+    if (state.done) done.showModal();
+    if (state.sheet || state.type || state.reason) {
+      if (state.type) form.elements.type.value = state.type;
+      if (state.reason) reason.value = state.reason;
+      sending = Boolean(state.sending);
+      updateSubmit();
+      if (sending) submit.textContent = 'Sending…';
+      if (state.failed) document.querySelector('#report-error').hidden = false;
+      sheet.showModal();
+    }
+    for (const panel of [document.querySelector('main'), sheet, done]) panel.inert = true;
+  }
+</script>
+</html>
