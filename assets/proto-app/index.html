@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Tattoo AI 1.0.0 全局交互原型</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;padding:14px 8px;color:#17202c}
+.panel{width:460px;max-width:100%;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #c3d0dd;background:#fff;color:#1f3a54;font-size:12px;padding:6px 11px;border-radius:999px;cursor:pointer;font-weight:600}
+.chip.on{background:#1f3a54;color:#fff;border-color:#1f3a54}
+.hint{font-size:11.5px;color:#7d8fa3;margin:7px 2px 0;line-height:1.55}
+.phone{width:400px;height:860px;border-radius:44px;border:10px solid #101418;box-shadow:0 18px 50px rgba(15,35,60,.25);overflow:hidden;position:relative;background:linear-gradient(168deg,#17141f 0%,#241d33 45%,#0f0d16 100%)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff}
+.sbody{flex:1;overflow-y:auto;padding:0 18px 14px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.logo{padding:16px 18px 6px;font-size:21px;font-weight:800;letter-spacing:.02em}
+.logo em{color:#e0504a;font-style:normal}
+.seg{display:flex;margin:8px 18px 14px;background:rgba(255,255,255,.07);border-radius:14px;padding:4px}
+.seg div{flex:1;text-align:center;padding:9px;font-size:13.5px;font-weight:600;border-radius:11px;color:#9a93ab;cursor:pointer}
+.seg div.on{background:rgba(255,255,255,.14);color:#fff}
+.card{border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:16px}
+textarea{width:100%;height:96px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;color:#fff;font-size:14px;padding:12px;resize:none;font-family:inherit;outline:none}
+textarea.err{border-color:#e0504a;box-shadow:0 0 0 1px rgba(224,80,74,.35)}
+.tawrap{position:relative}
+.clearx{position:absolute;right:8px;top:8px;width:25px;height:25px;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:17px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.bubble{position:absolute;left:12px;bottom:-31px;background:#fff;color:#17131f;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:700;display:none;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.bubble:before{content:"";position:absolute;top:-5px;left:20px;width:10px;height:10px;background:#fff;transform:rotate(45deg)}
+.errmsg{display:none;color:#ff8880;font-size:11.5px;margin-top:8px;line-height:1.4}
+.prow{display:flex;align-items:center;margin-top:8px}
+.cnt{font-size:11px;color:#6f6780;margin-left:auto}
+.dice{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:8px;border:none}
+.dice svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
+.sttl{display:flex;align-items:center;font-size:14px;font-weight:700;margin:16px 0 10px}
+.sttl .adv{margin-left:auto;font-size:12px;color:#9a93ab;cursor:pointer}
+.subhead{font-size:12.5px;color:#cfcad9;margin:10px 0 8px;font-weight:600}
+.hscroll{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hscroll::-webkit-scrollbar{display:none}
+.scard{flex:none;width:74px;text-align:center;cursor:pointer}
+.scard .im{width:74px;height:74px;border-radius:14px;overflow:hidden;border:2px solid transparent;background:#2a2438;display:flex;align-items:center;justify-content:center}
+.scard.on .im{border-color:#fff}
+.scard .im img{width:100%;height:100%;object-fit:cover}
+.scard span{font-size:10px;color:#b6b0c4;display:block;margin-top:5px;line-height:1.25;min-height:25px}
+.seeall{color:#cfcad9;font-size:11px;font-weight:700;flex-direction:column;gap:4px}
+.seeall b{font-size:24px;font-weight:400;line-height:1}
+.cta{margin:16px 18px 12px;border:none;background:#fff;color:#17131f;font-size:16px;font-weight:800;border-radius:999px;padding:15px;cursor:pointer;width:calc(100% - 36px)}
+.cta.off,.cta:disabled{background:rgba(255,255,255,.12);color:#6f6780;cursor:not-allowed}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:76px;background:#0f0d16f2;border-top:1px solid rgba(255,255,255,.08);display:flex;z-index:30}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#6f6780;cursor:pointer}
+.tab.on{color:#fff}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dim{position:absolute;inset:0;background:rgba(5,4,9,.66);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#211c30;border-radius:26px 26px 0 0;padding:16px 18px 34px;max-height:78%;display:flex;flex-direction:column;color:#fff}
+.grab{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin:0 auto 14px}
+.sheet h3{text-align:center;font-size:17px;font-weight:700;margin-bottom:14px}
+.scr{overflow-y:auto;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.fillcard{margin-bottom:14px;border-radius:16px;background:rgba(255,255,255,.05);padding:16px;display:flex;justify-content:center}
+.fcwrap{position:relative}
+.fc-img{width:160px;height:160px;object-fit:cover;border-radius:12px;cursor:pointer;display:block}
+.fc-del{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#e0504a;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2}
+.ptabs{display:flex;gap:8px;margin-bottom:12px}
+.ptab{flex:1;text-align:center;font-size:13px;padding:8px 0;border-radius:99px;background:rgba(255,255,255,.07);color:#b6b0c4;cursor:pointer}
+.ptab.on{background:#fff;color:#17121f;font-weight:700}
+.gcell .cdel{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#e0504a;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gcell{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#f5f2ec;cursor:pointer;position:relative;border:2.5px solid transparent}
+.gcell.on{border-color:#fff}
+.gcell img{width:100%;height:100%;object-fit:cover}
+.gcell span{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;line-height:1.25}
+.optrow{display:flex;align-items:center;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:9px;cursor:pointer;font-size:14px}
+.optrow.on{outline:2px solid #fff}
+.optrow .ck{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none}
+.optrow.on .ck{background:#fff;border-color:#fff}
+.shbtn{border:none;background:#fff;color:#17131f;font-size:15px;font-weight:700;border-radius:999px;padding:13px;width:100%;cursor:pointer;margin-top:8px}
+.shbtn.ghost{background:none;border:1px solid rgba(255,255,255,.3);color:#fff}
+.shbtn:disabled{background:rgba(255,255,255,.13);color:#6f6780;cursor:not-allowed}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(30,26,44,.96);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;z-index:70;white-space:nowrap;animation:tin .25s;max-width:88%;text-overflow:ellipsis;overflow:hidden}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.dhead{padding:14px 16px 8px;display:flex;align-items:center;flex:none}
+.dhead .back,.xbtn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:16px}
+.dhead h2{flex:1;text-align:center;font-size:16px;font-weight:600;margin-right:38px}
+.dhead .dots{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;letter-spacing:1px}
+.imgcard{border-radius:18px;overflow:hidden;background:#f5f2ec;position:relative}
+.imgcard img{width:100%;display:block}
+.zv{position:absolute;inset:0;background:#000;z-index:60;touch-action:none;overflow:hidden}
+.zv img{position:absolute;user-select:none;-webkit-user-drag:none;max-width:none}
+.zvx{position:absolute;top:18px;left:16px;width:42px;height:42px;border-radius:50%;background:rgba(20,20,24,.55);border:1.5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:61;color:#fff;font-size:16px}
+.pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.pbar i{display:block;height:100%;width:5%;background:#fff;border-radius:99px;transition:width .4s}
+.spark{width:30px;height:30px;margin:20px auto 12px;display:block;animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.25);opacity:.7}}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.rcell{border-radius:14px;overflow:hidden;background:#f5f2ec;cursor:pointer;aspect-ratio:1;position:relative}
+.rcell img{width:100%;height:100%;object-fit:cover}
+.pcard{border:1px solid rgba(255,255,255,.14);border-radius:15px;padding:13px 14px;font-size:12.5px;color:#cfcad9;line-height:1.55;position:relative;margin-top:12px;word-break:break-word}
+.pcard .tools{position:absolute;right:8px;bottom:8px;display:flex;gap:7px}
+.pcard .tools div{width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pcard .tools svg{width:14px;height:14px;stroke:#cfcad9;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.opbar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 20px;display:flex;gap:11px;background:linear-gradient(transparent,rgba(10,8,15,.92) 40%);z-index:20}
+.opbar .sv{width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;border:none;color:#fff}
+.opbar .sv svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.opbar .ty{flex:1;height:52px;border-radius:26px;background:#fff;color:#111;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer}
+.upl{border:2px dashed rgba(255,255,255,.25);border-radius:18px;padding:34px 16px;text-align:center;color:#8d869c;font-size:13.5px;cursor:pointer;background:rgba(255,255,255,.04)}
+.upl b{display:block;font-size:16px;color:#cfcad9;margin-bottom:8px}
+.rowfill{display:flex;gap:14px;align-items:center;border-radius:16px;background:rgba(255,255,255,.06);padding:12px;cursor:pointer;position:relative}
+.rowfill .th{width:64px;height:64px;border-radius:12px;overflow:hidden;background:#fff;flex:none}
+.rowfill .th img{width:100%;height:100%;object-fit:cover}
+.rowfill .m{font-size:11.5px;color:#b6b0c4;line-height:1.5;min-width:0}
+.rowfill .m b{display:block;color:#fff;font-size:13.5px}
+.rowfill .pen{margin-left:auto;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.imgremove{position:absolute;right:48px;top:8px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;z-index:2}
+.strow{display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;cursor:pointer}
+.strow span{margin-left:auto;color:#6f6780;font-size:12px}
+.pcell{border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1;background:#241f33;cursor:pointer}
+.pcell img{width:100%;height:100%;object-fit:cover}
+.pcell .st{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 7px;font-size:10px;background:linear-gradient(transparent,rgba(0,0,0,.8));display:flex;align-items:center;gap:5px}
+.pcell .menu{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;background:rgba(10,8,16,.6);display:flex;align-items:center;justify-content:center;font-size:12px;z-index:2}
+.thumbfail{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#cfcad9;font-size:10.5px;text-align:center;padding:10px}
+.tretry{border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(255,255,255,.08);color:#fff;font-size:10px;padding:5px 11px;cursor:pointer}
+.mitem{padding:14px 6px;text-align:center;font-size:14.5px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.mitem.red{color:#e0504a}
+.dlg{background:#2b2640;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px 18px 16px;text-align:center;width:82%;margin:auto;color:#fff}
+.centerov{position:absolute;inset:0;background:rgba(8,6,13,.62);display:flex;z-index:50}
+.note{font-size:10.5px;color:#6f6780;text-align:center;margin-top:12px;line-height:1.6}
+.exwrap{position:relative;margin:14px 16px 0;border-radius:18px;overflow:hidden;height:300px;touch-action:pan-y;cursor:grab}
+.eximg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.eximg.on{opacity:1}
+.exbadge{position:absolute;top:10px;right:10px;background:rgba(10,8,16,.55);border:1px solid rgba(255,255,255,.35);font-size:10px;padding:3px 10px;border-radius:999px;color:#fff}
+.cropbox{position:absolute;left:44px;right:44px;top:200px;height:310px;border:2px solid rgba(255,255,255,.75);background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:33.33% 33.33%;z-index:3}
+.cropbox:before,.cropbox:after{content:"";position:absolute;width:24px;height:24px;border:3px solid #fff}
+.cropbox:before{left:-4px;top:-4px;border-right:none;border-bottom:none}
+.cropbox:after{right:-4px;bottom:-4px;border-left:none;border-top:none}
+.ratios{position:absolute;left:0;right:0;bottom:120px;display:flex;gap:9px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.ratio{flex:none;padding:9px 13px;border-radius:13px;border:1.5px solid rgba(255,255,255,.18);font-size:11px;color:#cfcad9;text-align:center;cursor:pointer}
+.ratio.on{border-color:#fff;color:#fff}
+.ovtat{position:absolute;mix-blend-mode:multiply;opacity:.95;pointer-events:none}
+.vfimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.94}
+.camtools{position:absolute;top:64px;right:16px;z-index:6;display:flex;flex-direction:column;gap:10px}
+.camctl{width:43px;height:43px;border-radius:50%;background:rgba(15,12,22,.58);border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:#fff}
+.camctl small{font-size:7px;margin-top:1px;color:#cfcad9}
+.camctl.lit{background:rgba(255,210,73,.24);border-color:#ffd249;color:#ffd249}
+.perm-actions{display:flex;gap:10px;margin-top:16px}
+.perm-actions .shbtn{margin-top:0}
+.emptywrap{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.emptyart{width:128px;height:128px;border-radius:34px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);margin-bottom:18px;position:relative}
+.emptyart img{width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(.4)}
+.emptyart:after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;color:rgba(255,255,255,.7)}
+.skel{border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.2s infinite;aspect-ratio:1}
+@keyframes sk{to{background-position:-200% 0}}
+.banner{margin:8px 0 12px;padding:10px 12px;border-radius:13px;background:rgba(224,80,74,.14);border:1px solid rgba(224,80,74,.3);color:#ffaaa4;font-size:11.5px;line-height:1.5}
+.advtitle{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800}
+.badge{font-size:10px;padding:3px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.badge.green{background:rgba(90,200,140,.18);color:#7fe0a8}
+.badge.amber{background:rgba(255,180,70,.18);color:#ffc46f}
+.badge.red{background:rgba(224,80,74,.18);color:#ff8d87}
+.advsec{font-size:10px;color:#6f6780;letter-spacing:.12em;font-weight:800;margin:13px 0 6px}
+.advrow{display:grid;grid-template-columns:108px 1fr;gap:8px;font-size:11px;line-height:1.45;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}
+.advrow b{color:#e8e4f0;font-weight:600}
+.advrow span{color:#aaa3b8}
+.advul{font-size:11.5px;color:#b6b0c4;line-height:1.55;padding-left:17px}
+.advul li{margin:4px 0}
+.disclaimer{font-size:10px;color:#777083;margin-top:12px;line-height:1.5;border-top:1px solid rgba(255,255,255,.07);padding-top:10px}
+.fielderr{color:#ff8880;font-size:11px;margin-top:8px;line-height:1.4}
+.charline{font-size:10px;color:#6f6780;text-align:right;margin-top:4px}
+.skeletonline{height:12px;border-radius:99px;background:rgba(255,255,255,.1);margin:7px 0;animation:sk 1.2s infinite;background-size:200% 100%}
+</style></head><body>
+<div class="panel"><div class="chips">
+<button class="chip on" data-s="ok">正常流程</button>
+<button class="chip" data-s="safetyPrompt">提示词拦截</button>
+<button class="chip" data-s="safetyPhoto">图片拦截</button>
+<button class="chip" data-s="safetyGeneral">通用拦截</button>
+<button class="chip" data-s="network">生成网络异常</button>
+<button class="chip" data-s="fitfail">贴合失败</button>
+<button class="chip" data-s="quota">额度用尽</button>
+<button class="chip" data-s="advicefail">Advice 分析失败</button>
+<button class="chip" data-s="savefail">保存失败一次</button>
+<button class="chip" data-s="saveperm">相册权限被拒</button>
+<button class="chip" data-s="profileskeleton">Profile 骨架加载</button>
+<button class="chip" data-s="profileerror">Profile 加载失败</button>
+<button class="chip" data-s="profilerefresh">刷新失败保留列表</button>
+<button class="chip" data-s="reportfail">举报失败一次</button>
+<button class="chip" data-s="reset">重置额度(2次)</button>
+<button class="chip" data-s="resetdemo">重置全部演示</button>
+</div><p class="hint">1.0.0 全局交互原型 · 覆盖启动、Create（敏感词 / 清空 / 灵感循环 / 1000 字 / AI Photo 权限与裁剪 / 部位风格 / Advanced）、生成任务（三类安全拦截、网络恢复、额度、单任务）、结果详情（大图、编辑提示词、Tattoo Advice 三态、举报、保存异常）、Try On 权限与贴合、Fit 完整链路、Profile 骨架 / 空态 / 缩略图失败 / 删除及设置。手机框内均为英文 UI；图片使用需求文档本地素材。生成或 AI 贴合每次提交各占用 1 次每日额度（共 2 次；生成安全拦截释放，贴合返还规则待确认）。</p></div>
+<div class="phone" id="phone"></div>
+<script>
+const $=q=>document.querySelector(q);
+const phone=$('#phone');
+const A='../';
+const IMGS={ph:A+'tattoo-phoenix.jpg',rose:A+'fit-effect-rose.png',hand:A+'ex-hand.jpg',bird:A+'ex-bird.jpg',skin:A+'fit-skin-clean.jpg',skull:A+'skin-tone-sample-tattoo.png'};
+const SPOTS=['On paper','Forearm','Arm','Back','Shoulder','Wrist','Chest','Hand','Side','Neck','Fingers','Abdomen','Face','Knuckles','Calf','Ankle','Thigh','Shin','Back Thigh'];
+const STYLES=['Random','Realism','Blackwork','Traditional','Tribal','New School','Watercolor','Lettering','Trash Polka','Surrealism','Fine Line','Abstract Ink','Minimalist','Geometric','Japanese','Fantasy','Neo-Traditional','Biomech','Anime','Dotwork'];
+const INSPIRE=[
+'Faceless hooded angel of death in full ornate medieval plate armor, symmetrical wings, resting hands on a large sword pommel, wash shading, intricate dot work textures, traditional illustration, clean outlines',
+'Aggressive king cobra, open mouth showing fangs, forked tongue, bold outlines, high contrast, woodcut shading style, intricate scales, sharp illustrative aesthetic',
+'Clean compass with 4 main directions, fine lines, slight geometric detail',
+'Surrealism tattoo of a melting clock, Salvador Dali inspired, vibrant colors.',
+'A dramatic battle scene between a dragon and a phoenix, with swirling fire and smoke creating an intense yet harmonious composition.',
+'Dragonfly, top-down symmetrical view, detailed stippling and dot work texture, intricate wing venation',
+'A delicate heartbeat line (ECG) that subtly transforms into the word ‘love’ or a tiny heart at the end.',
+'Flying eagle, geometric sketch style, detailed line work, cross-hatching shading, splatter abstract elements',
+'Small cluster of flowers, soft linework, balanced composition',
+'Conceptual tattoo art, tree of life, surreal hourglass design, twisting branches form the frame, gnarled roots at the base, detailed central tree inside, intricate fine line work, polished pencil sketch aesthetic',
+'A small hummingbird hovering near a flower, detailed with ultra-thin lines to capture its lightness and movement.',
+'A mystical koi fish swimming upstream, detailed with vibrant orange and black scales, with dynamic water splashes and lotus flowers around it.',
+'A snarling black panther in a mid-leap pose, claws extended and sharp teeth bared, with deep black shading and fiery red eyes.',
+'A highly detailed lotus flower whose petals are intricately designed, symbolizing purity and spiritual growth, with a mystical aura enhancing the composition.',
+'A highly detailed geometrical mandala with symmetrical patterns, sharp lines, and intricate shading.',
+'A Maori design incorporating elements like ocean waves and spirals, bold black lines, cultural patterns.',
+'Comedy and tragedy masks, stylized sad clown and happy jester, ornate makeup, deep dotwork and stippling shading, precise ink outlines, elegant curves, sparkle accents, theatrical aesthetic',
+'A mountain landscape with layers of hills fading into the distance',
+'Samurai figure with bold ink brush strokes and motion splashes',
+'A skull with a third eye, surrounded by radiating lines and bold black shading, symbolizing wisdom and mortality.',
+'Hyper-focused tiger eyes with intense gaze, high contrast shading',
+'Tattoo design, majestic heraldic unicorn, bold outlines, flowing mane and tail, cloven hooves, spiral horn, surrounded by minimalist four-pointed stars, intricate line shading, medieval fantasy aesthetic',
+'Large detailed angel wings, symmetrical and bold',
+'A wolf howling under a full moon, with intricate fur texture, glowing eyes, and misty breath in the cold air.'
+];
+const BAD_WORDS=['nude','naked','sex','sexual','porn','pornography','nsfw','erotic','gore','nazi','kill','murder','suicide','self harm','rape','ass','blood','beheading','terrorist','terrorism','racist','hate speech','child abuse','bestiality','incest','genital','nipple','explicit violence'];
+const RATIOS=['Square','Vertical','Landscape','Portrait','Wide'];
+function blankCfg(){return{prompt:'',spot:'On paper',style:'Random',pref:'Unspecified',size:'Square',photoUploaded:false,cropRatio:'Square',imgStatus:'none',pendingSubmit:false}}
+function seedWorks(){return[
+ {id:'seed-fit-processing',type:'fit',kind:'tryon',img:IMGS.rose,status:'processing',time:'Just now'},
+ {id:'seed-fit-failed',type:'fit',kind:'fit',img:IMGS.rose,status:'failed',time:'1h ago'},
+ {id:'seed-gen-1',type:'gen',img:IMGS.ph,status:'done',time:'Yesterday',hue:0,prompt:'Tribal phoenix with flame patterns',thumbError:true},
+ {id:'seed-gen-2',type:'gen',img:IMGS.ph,status:'done',time:'Yesterday',hue:120,prompt:'Fine line hummingbird near a flower'},
+ {id:'seed-gen-3',type:'gen',img:IMGS.ph,status:'done',time:'Dec 8',hue:230,prompt:'Geometric wolf head with mountains'}
+]}
+const S={
+ screen:'splash',tab:'create',sub:'ai',forms:{ai:blankCfg(),photo:blankCfg()},inspireIdx:0,
+ scenario:'ok',quota:2,results:[],curResult:null,works:seedWorks(),activeGenTask:null,activeFitWork:null,
+ fitSkin:null,fitUploads:[],fitPickerTab:'created',fitPickerEdit:false,fitTattoo:null,fitTattooSrc:'',progress:0,cropRatio:'Square',cropNext:null,cropBack:null,
+ camPermPhoto:'unknown',camPermTryon:'unknown',camPermFit:'unknown',flash:false,frontCamera:false,
+ waitKind:'tryon',waitReturn:'detail',fitDetailBack:'detail',focusPrompt:false,openSourceAfterRender:false,
+ profileMode:'idle',profileError:false,saving:false,saveFailUsed:false,reportFailUsed:false,
+ adviceCache:{},adviceTimers:{},adviceFailUsed:false,sensTimer:null,emptyTimer:null,fitPos:null
+};
+function cfg(){return S.forms[S.sub]}
+function esc(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function toast(t,ms=2200){const old=$('.toast');if(old)old.remove();const e=document.createElement('div');e.className='toast';e.textContent=t;phone.appendChild(e);setTimeout(()=>{if(e.parentNode)e.remove()},ms)}
+function closeOverlays(){document.querySelectorAll('.dim,.sheet,.centerov').forEach(x=>x.remove())}
+function svgTab(){return `<div style="height:76px;flex:none"></div><div class="tabbar">
+<div class="tab ${S.tab==='create'?'on':''}" data-a="tab-create"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6 5.6 1.4-5.6 1.9L12 17.5l-1.9-5.6-5.6-1.9 5.6-1.4z"/></svg>Create</div>
+<div class="tab ${S.tab==='fit'?'on':''}" data-a="tab-fit"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 14.5c1.2-2.8 3-4 5.5-4.5M9 9.5h.01M15 15.5l1.5 1.5"/></svg>Fit</div>
+<div class="tab ${S.tab==='profile'?'on':''}" data-a="tab-profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0115 0"/></svg>Profile</div></div>`}
+function bind(root,map){for(const k in map){const el=root.querySelector(`[data-a="${k}"]`);if(el)el.onclick=e=>{e.stopPropagation();map[k](e,el)}}}
+function bindAll(root,map){root.querySelectorAll('[data-a]').forEach(el=>{const k=el.dataset.a;if(map[k])el.onclick=e=>{e.stopPropagation();map[k](e,el)}})}
+function sensitiveHit(text){
+ const lower=String(text||'').toLowerCase();
+ for(const term of BAD_WORDS){
+  const t=term.toLowerCase();let i=lower.indexOf(t);
+  while(i>=0){
+   const before=i===0?'':lower[i-1],after=i+t.length>=lower.length?'':lower[i+t.length];
+   const bok=!/[a-z0-9]/.test(before),aok=!/[a-z0-9]/.test(after);
+   if(bok&&aok)return term;
+   i=lower.indexOf(t,i+1);
+  }
+ }
+ return null;
+}
+function cancelPendingImageSubmit(){if(S&&S.forms)S.forms.photo.pendingSubmit=false}
+function goCreateTab(){S.tab='create';S.screen='create';render()}
+function goFitTab(){cancelPendingImageSubmit();S.tab='fit';S.screen='fit';render()}
+function goProfileTab(){cancelPendingImageSubmit();S.tab='profile';S.screen='profile';render()}
+/* ---------- 大图查看器 ---------- */
+function openViewer(src){
+  const ov=esc(`<div class="zv"><div class="zvx" data-a="x">✕</div><img src="${src}" draggable="false"></div>`);
+  phone.appendChild(ov);
+  const img=ov.querySelector('img');
+  let vw=ov.clientWidth,vh=ov.clientHeight,z=1,ox=0,oy=0;
+  const base=()=>Math.min(vw/(img.naturalWidth||1),vh/(img.naturalHeight||1));
+  function layout(){const b=base(),w=(img.naturalWidth||1)*b*z,h=(img.naturalHeight||1)*b*z;img.style.width=w+'px';img.style.left=((vw-w)/2+ox)+'px';img.style.top=((vh-h)/2+oy)+'px'}
+  function clamp(){if(z<=1){ox=0;oy=0;return}const b=base(),w=img.naturalWidth*b*z,h=img.naturalHeight*b*z;ox=Math.max(-Math.max(0,(w-vw)/2),Math.min(Math.max(0,(w-vw)/2),ox));oy=Math.max(-Math.max(0,(h-vh)/2),Math.min(Math.max(0,(h-vh)/2),oy))}
+  function zoomTo(nz,cx,cy){nz=Math.max(1,Math.min(4,nz));const b=base(),iw=img.naturalWidth,ih=img.naturalHeight;const w0=iw*b*z,h0=ih*b*z,l0=(vw-w0)/2+ox,t0=(vh-h0)/2+oy;const fx=(cx-l0)/w0,fy=(cy-t0)/h0;z=nz;const w1=iw*b*z,h1=ih*b*z;ox=(cx-fx*w1)-(vw-w1)/2;oy=(cy-fy*h1)-(vh-h1)/2;if(z===1){ox=0;oy=0}clamp();layout()}
+  img.onload=layout;if(img.complete)layout();
+  let pd=null,moved=false,ct=null;
+  ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zvx'))return;pd={x:e.clientX,y:e.clientY,ox,oy};moved=false;ov.setPointerCapture(e.pointerId)});
+  ov.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved&&z>1){ox=pd.ox+dx;oy=pd.oy+dy;clamp();layout()}});
+  ov.addEventListener('pointerup',()=>{if(!pd)return;const wm=moved,wz=z;pd=null;if(wm){if(wz<=1.01)ov.remove();return}clearTimeout(ct);ct=setTimeout(()=>{if(ov.parentNode)ov.remove()},260)});
+  ov.addEventListener('dblclick',e=>{if(e.target.closest('.zvx'))return;clearTimeout(ct);const r=ov.getBoundingClientRect();zoomTo(z>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+  ov.addEventListener('wheel',e=>{e.preventDefault();const r=ov.getBoundingClientRect();zoomTo(z+(e.deltaY<0?.4:-.4),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  ov.querySelector('[data-a=x]').onclick=()=>ov.remove();
+}
+/* ---------- 启动页 ---------- */
+function renderSplash(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="align-items:center;justify-content:center">
+    <div style="font-size:34px;font-weight:800">Tattoo<em style="color:#e0504a;font-style:normal">✦</em></div>
+    <div style="font-size:12px;color:#9a93ab;margin-top:10px">Design &amp; Preview Tattoos</div>
+    <div class="spin" style="margin-top:40px"></div></div>`);
+  phone.appendChild(sc);
+  setTimeout(()=>{if(S.screen==='splash'){S.screen='create';render()}},1400);
+}
+/* ---------- Create ---------- */
+function createDisabledState(){
+ const c=cfg();
+ if(S.sub==='ai')return !!sensitiveHit(c.prompt);
+ if(!c.photoUploaded)return true;
+ if(c.imgStatus==='uploading')return true;
+ return false;
+}
+function updateCreateButton(){
+ const btn=phone.querySelector('[data-a=create]');if(!btn)return;
+ const c=cfg();const off=createDisabledState();
+ btn.disabled=off;btn.classList.toggle('off',off);
+ btn.textContent=(S.sub==='photo'&&c.pendingSubmit&&c.imgStatus==='checking')?'Checking image…':'Create';
+}
+function paintSensitive(showMessage){
+ const ta=phone.querySelector('#promptTa'),err=phone.querySelector('#sensErr');if(!ta||!err)return;
+ const hit=sensitiveHit(cfg().prompt);
+ ta.classList.toggle('err',!!hit);
+ clearTimeout(S.sensTimer);
+ if(hit&&showMessage){
+  err.style.display='block';err.textContent='Inappropriate word detected.';
+  S.sensTimer=setTimeout(()=>{err.style.display='none'},3000);
+ }else err.style.display='none';
+ updateCreateButton();
+}
+function showEmptyPrompt(){
+ const b=phone.querySelector('#emptyBubble'),ta=phone.querySelector('#promptTa');
+ if(ta)ta.focus();
+ if(!b)return;
+ b.style.display='block';clearTimeout(S.emptyTimer);
+ S.emptyTimer=setTimeout(()=>{if(b)b.style.display='none'},2800);
+}
+function horizontalCards(arr,cur){
+ let names=arr.slice(0,7);
+ if(cur&&!names.includes(cur))names.push(cur);
+ const html=names.map(n=>{const idx=arr.indexOf(n),im=idx%2?IMGS.skull:IMGS.ph;const prefHue=S.forms[S.sub].pref==='Man'?35:S.forms[S.sub].pref==='Woman'?-25:0;
+  return `<div class="scard ${n===cur?'on':''}" data-n="${escapeHtml(n)}"><div class="im"><img src="${im}" style="filter:hue-rotate(${idx*37+prefHue}deg)"></div><span>${escapeHtml(n)}</span></div>`}).join('');
+ return html+`<div class="scard" data-seeall="1"><div class="im seeall"><b>•••</b><span style="min-height:0;margin:0;color:#cfcad9">See all</span></div><span>See all</span></div>`;
+}
+function bindConfigLists(bd){
+ const c=cfg();
+ bd.querySelector('#spots').innerHTML=horizontalCards(SPOTS,c.spot);
+ bd.querySelector('#styles').innerHTML=horizontalCards(STYLES,c.style);
+ bd.querySelector('#spots').onclick=e=>{const card=e.target.closest('.scard');if(!card)return;if(card.dataset.seeall){openFullPicker('spot')}else{c.spot=card.dataset.n;renderCreate();toast(c.spot+' selected',1300)}};
+ bd.querySelector('#styles').onclick=e=>{const card=e.target.closest('.scard');if(!card)return;if(card.dataset.seeall){openFullPicker('style')}else{c.style=card.dataset.n;renderCreate();toast(c.style+' selected',1300)}};
+ requestAnimationFrame(()=>{const on=bd.querySelector('.scard.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})});
+}
+function renderCreate(){
+  phone.innerHTML='';
+  const c=cfg();
+  const sc=esc(`<div class="screen"></div>`);
+  const quotaTxt=S.quota>0?`${S.quota}/2 free today`:'Daily limit reached';
+  sc.innerHTML=`<div class="logo">TATTOO<em>✦</em></div>
+  <div class="seg"><div class="${S.sub==='ai'?'on':''}" data-a="sub-ai">AI Create</div><div class="${S.sub==='photo'?'on':''}" data-a="sub-photo">AI Photo</div></div>
+  <div class="sbody" style="padding-top:0" id="bd"></div>
+  <button class="cta" data-a="create">Create</button>
+  <div class="note" style="margin:0 0 8px">${quotaTxt} · Blocked generations release the occupied credit</div>
+  ${svgTab()}`;
+  phone.appendChild(sc);
+  const bd=sc.querySelector('#bd');
+  if(S.sub==='ai'){
+    bd.innerHTML=`<div class="card" style="padding-bottom:20px"><div class="tawrap"><textarea id="promptTa" maxlength="1000" placeholder="Describe your tattoo idea…">${escapeHtml(c.prompt)}</textarea><button class="clearx" data-a="clear" aria-label="Clear prompt">×</button><div class="bubble" id="emptyBubble">Enter a prompt</div></div>
+    <div class="errmsg" id="sensErr">Inappropriate word detected.</div>
+    <div class="prow"><button class="dice" data-a="inspire" title="Get inspired"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="#fff"/><circle cx="15" cy="15" r="1.3" fill="#fff"/><circle cx="15" cy="9" r="1.3" fill="#fff"/><circle cx="9" cy="15" r="1.3" fill="#fff"/></svg></button><span style="font-size:11px;color:#9a93ab">Get inspired</span><span class="cnt" id="cnt">${c.prompt.length}/1000</span></div></div>
+    <div class="sttl">Customize tattoo <span class="adv" data-a="adv">Advanced ›</span></div>
+    <div class="subhead">Where do you want it?</div><div class="hscroll" id="spots"></div>
+    <div class="subhead">Pick a style</div><div class="hscroll" id="styles"></div>`;
+    const ta=bd.querySelector('textarea'),clear=bd.querySelector('.clearx');
+    clear.style.display=c.prompt?'flex':'none';
+    ta.addEventListener('input',()=>{
+      c.prompt=ta.value;
+      bd.querySelector('#cnt').textContent=ta.value.length+'/1000';
+      clear.style.display=ta.value?'flex':'none';
+      const bub=bd.querySelector('#emptyBubble');if(bub)bub.style.display='none';
+      paintSensitive(true);
+    });
+    ta.addEventListener('compositionend',()=>{c.prompt=ta.value;paintSensitive(true)});
+    paintSensitive(false);
+    bindConfigLists(bd);
+  }else{
+    const status=c.imgStatus==='checking'?'Checking image…':c.imgStatus==='pass'?`Photo added · ${c.cropRatio}`:'Photo added';
+    bd.innerHTML=`<div class="card" style="text-align:center;padding:26px 16px"><b style="font-size:16px">Transform a Photo</b>
+    <div style="font-size:11.5px;color:#9a93ab;margin:8px 0 16px;line-height:1.6">Upload a clear photo to turn it into a custom tattoo design</div>
+    ${c.photoUploaded?`<div class="rowfill" data-a="reup"><div class="imgremove" data-a="removeimg">×</div><div class="th"><img src="${IMGS.skin}"></div><div class="m"><b>${status}</b>Tap ✎ to replace the image</div><div class="pen">✎</div></div>`:`<button class="shbtn" data-a="upload" style="width:auto;padding:12px 26px">⬆ Upload Image</button>`}</div>
+    <div class="sttl">Customize tattoo <span class="adv" data-a="adv">Advanced ›</span></div>
+    <div class="subhead">Where do you want it?</div><div class="hscroll" id="spots"></div>
+    <div class="subhead">Pick a style</div><div class="hscroll" id="styles"></div>
+    <div class="note">Crop ratio: ${c.cropRatio} · Image safety check runs after upload</div>`;
+    bindConfigLists(bd);
+  }
+  bindAll(sc,{
+    'sub-ai'(){if(S.sub!=='ai'){cancelPendingImageSubmit();S.sub='ai';renderCreate()}},
+    'sub-photo'(){if(S.sub!=='photo'){S.sub='photo';renderCreate()}},
+    inspire(){
+      const cc=cfg(),ta=bd.querySelector('#promptTa');
+      const text=INSPIRE[S.inspireIdx%INSPIRE.length];S.inspireIdx++;
+      cc.prompt=text;
+      if(ta){ta.value=text;ta.focus();bd.querySelector('#cnt').textContent=text.length+'/1000';bd.querySelector('.clearx').style.display='flex';const bub=bd.querySelector('#emptyBubble');if(bub)bub.style.display='none';paintSensitive(true)}
+      toast('Inspiration added. No credit used.',1600);
+    },
+    clear(){
+      const cc=cfg(),ta=bd.querySelector('#promptTa');cc.prompt='';
+      if(ta){ta.value='';ta.focus();bd.querySelector('#cnt').textContent='0/1000';bd.querySelector('.clearx').style.display='none'}
+      clearTimeout(S.sensTimer);const err=bd.querySelector('#sensErr');if(err)err.style.display='none';if(ta)ta.classList.remove('err');
+      const bub=bd.querySelector('#emptyBubble');if(bub)bub.style.display='none';updateCreateButton();
+    },
+    adv:openAdvanced,upload:openSource,reup:openSource,
+    removeimg(){const cc=cfg();cc.photoUploaded=false;cc.imgStatus='none';cc.pendingSubmit=false;renderCreate();toast('Image removed',1400)},
+    create:doCreate,
+    'tab-create'(){},'tab-fit':goFitTab,'tab-profile':goProfileTab
+  });
+  updateCreateButton();
+  if(S.focusPrompt){S.focusPrompt=false;setTimeout(()=>{const ta=phone.querySelector('#promptTa');if(ta){ta.focus();ta.scrollIntoView({block:'center'})}},80)}
+  if(S.openSourceAfterRender){S.openSourceAfterRender=false;setTimeout(openSource,120)}
+}
+function openFullPicker(kind){
+ closeOverlays();
+ const c=cfg(),arr=kind==='spot'?SPOTS:STYLES,cur=kind==='spot'?c.spot:c.style;
+ const dim=esc('<div class="dim"></div>');
+ const sh=esc(`<div class="sheet" style="max-height:86%"><div class="grab"></div><h3>${kind==='spot'?'Pick a spot':'Pick a style'}</h3>
+ <div style="font-size:11px;color:#8d869c;margin-bottom:10px;text-align:center">${kind==='spot'?'Choose where the tattoo will be placed':'Choose the visual direction for your tattoo'}</div>
+ <div class="scr"><div class="grid3">${arr.map((n,i)=>{const im=i%2?IMGS.skull:IMGS.ph;return `<div class="gcell ${n===cur?'on':''}" data-v="${escapeHtml(n)}"><img src="${im}" style="filter:hue-rotate(${i*29}deg)"><span>${escapeHtml(n)}</span></div>`}).join('')}</div></div></div>`);
+ sh.querySelector('.grid3').onclick=e=>{const cell=e.target.closest('.gcell');if(!cell)return;if(kind==='spot')c.spot=cell.dataset.v;else c.style=cell.dataset.v;closeOverlays();renderCreate();toast(cell.dataset.v+' selected',1400)};
+ dim.onclick=closeOverlays;
+ phone.appendChild(dim);phone.appendChild(sh);
+}
+function openAdvanced(){
+  closeOverlays();
+  const c=cfg();
+  const dim=esc('<div class="dim"></div>');const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Advanced</h3>
+  <div style="font-size:12px;color:#9a93ab;margin-bottom:8px">Choose your preference</div><div class="scr" id="pf"></div>
+  <div style="font-size:12px;color:#9a93ab;margin:6px 0 8px">Tattoo sizes</div><div class="scr" id="sz"></div>
+  <button class="shbtn" data-a="done">Done</button></div>`);
+  sh.querySelector('#pf').innerHTML=['Man','Unspecified','Woman'].map(p=>`<div class="optrow ${c.pref===p?'on':''}" data-v="${p}">${p}<span class="ck"></span></div>`).join('');
+  sh.querySelector('#sz').innerHTML=RATIOS.map(p=>`<div class="optrow ${c.size===p?'on':''}" data-v="${p}">${p}<span class="ck"></span></div>`).join('');
+  sh.querySelector('#pf').onclick=e=>{const r=e.target.closest('.optrow');if(r){c.pref=r.dataset.v;closeOverlays();openAdvanced();renderCreateBackground()}};
+  sh.querySelector('#sz').onclick=e=>{const r=e.target.closest('.optrow');if(r){c.size=r.dataset.v;closeOverlays();openAdvanced();renderCreateBackground()}};
+  sh.querySelector('[data-a=done]').onclick=()=>{closeOverlays();renderCreate()};
+  dim.onclick=()=>{closeOverlays();renderCreate()};
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function renderCreateBackground(){
+ /* 保留弹窗，仅在关闭后重绘；偏好封面变化在下次回到首页时可见 */
+}
+/* ---------- 图片来源、权限与裁剪 ---------- */
+function openSource(){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
+  <div class="optrow" data-a="cam">📷&ensp;Camera</div><div class="optrow" data-a="gal">🖼&ensp;Gallery</div></div>`);
+  sh.querySelector('[data-a=cam]').onclick=()=>handleCameraChoice('photo','photo','create');
+  sh.querySelector('[data-a=gal]').onclick=()=>goCrop('photo','create');
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function cameraStateKey(context){return context==='tryon'?'camPermTryon':context==='fit'?'camPermFit':'camPermPhoto'}
+function handleCameraChoice(context,cropNext,cropBack){
+ const key=cameraStateKey(context);
+ if(S[key]==='granted'){goCrop(cropNext,cropBack);return}
+ if(S[key]==='denied'){openCameraDeniedSheet(context,cropNext,cropBack);return}
+ requestCamera(context,()=>goCrop(cropNext,cropBack),cropNext,cropBack);
+}
+function requestCamera(context,onAllow,cropNext,cropBack){
+ closeOverlays();
+ const key=cameraStateKey(context);
+ const ov=esc(`<div class="centerov"><div class="dlg">
+ <b style="font-size:16px;line-height:1.35">Allow Tattoo AI to access your camera?</b>
+ <p style="font-size:12px;color:#b6b0c4;margin:9px 0 4px;line-height:1.55">Camera access is used to take a photo for tattoo design and preview.</p>
+ <div class="perm-actions"><button class="shbtn ghost" data-a="no">Don’t Allow</button><button class="shbtn" data-a="yes">Allow</button></div></div></div>`);
+ ov.querySelector('[data-a=yes]').onclick=()=>{S[key]='granted';ov.remove();onAllow&&onAllow()};
+ ov.querySelector('[data-a=no]').onclick=()=>{S[key]='denied';ov.remove();
+   if(context==='tryon'){S.screen='camdenied';render()}
+   else openCameraDeniedSheet(context,cropNext,cropBack);
+ };
+ phone.appendChild(ov);
+}
+function openCameraDeniedSheet(context,cropNext,cropBack){
+ closeOverlays();
+ const dim=esc('<div class="dim"></div>');
+ const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Camera unavailable</h3>
+ <div style="font-size:12.5px;color:#b6b0c4;line-height:1.65;text-align:center;margin-bottom:14px">Tattoo AI can’t access your camera. Enable access in Settings, or choose a photo from Gallery.</div>
+ <button class="shbtn" data-a="settings">Open Settings</button>
+ <button class="shbtn ghost" data-a="gallery">Gallery</button></div>`);
+ sh.querySelector('[data-a=settings]').onclick=()=>{closeOverlays();toast('Opening system Settings…',1800)};
+ sh.querySelector('[data-a=gallery]').onclick=()=>goCrop(cropNext,cropBack);
+ dim.onclick=closeOverlays;
+ phone.appendChild(dim);phone.appendChild(sh);
+}
+function goCrop(next,back){closeOverlays();S.cropNext=next;S.cropBack=back;S.screen='crop';render()}
+function renderCrop(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="background:#000"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="x">✕</div><h2 style="margin-right:38px">Crop</h2></div>
+  <div style="position:relative;flex:1"><img src="${IMGS.skin}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9">
+  <div class="cropbox" id="cb"></div>
+  <div class="ratios" id="rt">${RATIOS.map(r=>`<div class="ratio ${S.cropRatio===r?'on':''}" data-r="${r}"><div style="width:20px;height:${r==='Square'?'20':r==='Vertical'?'24':r==='Wide'?'13':r==='Landscape'?'14':'22'}px;border:1.5px solid currentColor;border-radius:3px;margin:0 auto 5px"></div>${r}</div>`).join('')}</div>
+  <div style="position:absolute;right:22px;bottom:30px;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" data-a="ok">✓</div></div>`;
+  phone.appendChild(sc);
+  const cb=sc.querySelector('#cb');
+  function ratioCss(r){const m={Square:[1,1],Vertical:[9,16],Landscape:[3,2],Portrait:[3,4],Wide:[16,9]}[r];const w=312;if(m[0]/m[1]>=1){cb.style.height=(w*m[1]/m[0])+'px'}else{cb.style.height='310px'}cb.dataset.r=r}
+  ratioCss(S.cropRatio);
+  sc.querySelector('#rt').onclick=e=>{const t=e.target.closest('.ratio');if(t){S.cropRatio=t.dataset.r;sc.querySelectorAll('.ratio').forEach(x=>x.classList.toggle('on',x===t));ratioCss(S.cropRatio)}};
+  sc.querySelector('[data-a=x]').onclick=()=>{S.screen=S.cropBack||'create';render();toast('Selection canceled',1400)};
+  sc.querySelector('[data-a=ok]').onclick=()=>{
+    if(S.cropNext==='photo'){
+      const cc=S.forms.photo;cc.photoUploaded=true;cc.cropRatio=S.cropRatio;cc.imgStatus='checking';cc.pendingSubmit=false;
+      S.sub='photo';S.screen='create';render();toast('Image uploaded. Checking image…',1700);simulateImageCheck(cc);
+    }
+    else if(S.cropNext==='fitskin'){S.fitSkin=IMGS.skin;S.screen='fit';render();toast('Skin photo added',1500)}
+    else if(S.cropNext==='fittat'){S.fitUploads.unshift({img:IMGS.skull,hue:(S.fitUploads.length*55)%330});S.fitTattoo=IMGS.skull;S.fitTattooSrc='Uploaded';S.screen='fit';render();toast('Tattoo design added',1500)}
+  };
+}
+function simulateImageCheck(cc){
+ setTimeout(()=>{
+  if(cc.imgStatus!=='checking')return;
+  cc.imgStatus='pass';
+  const shouldSubmit=cc.pendingSubmit&&S.screen==='create'&&S.sub==='photo';
+  cc.pendingSubmit=false;
+  if(S.screen==='create'&&S.sub==='photo')renderCreate();
+  if(shouldSubmit)setTimeout(doCreate,120);
+ },1100);
+}
+/* ---------- 创建提交、额度、单任务 ---------- */
+function openQuotaPanel(){
+ closeOverlays();
+ const ov=esc(`<div class="centerov"><div class="dlg">
+ <div style="font-size:34px;margin-bottom:8px">✦</div><b style="font-size:17px">Daily limit reached</b>
+ <p style="font-size:12.5px;color:#b6b0c4;margin:10px 0 15px;line-height:1.6">You’ve used today’s 2 free generations. You can keep browsing and saving your creations.</p>
+ <button class="shbtn" data-a="close">Close</button></div></div>`);
+ ov.querySelector('[data-a=close]').onclick=()=>ov.remove();
+ phone.appendChild(ov);
+}
+function doCreate(){
+ const c=cfg();
+ if(S.sub==='ai'){
+   const t=c.prompt.trim();
+   if(!t){showEmptyPrompt();return}
+   if(sensitiveHit(t)){paintSensitive(true);return}
+ }else{
+   if(!c.photoUploaded)return;
+   if(c.imgStatus==='checking'){c.pendingSubmit=true;updateCreateButton();toast('Checking image… It will start once approved.',2200);return}
+   if(c.imgStatus!=='pass'){toast('Unable to check image. Please try again.',2400);return}
+ }
+ if(S.quota<=0){openQuotaPanel();return}
+ if(S.activeGenTask){
+   S.screen='generating';render();
+   toast('You already have a design in progress.',1800);return;
+ }
+ submitGeneration();
+}
+function submitGeneration(){
+ const source=S.sub,c=cfg();
+ S.quota--;
+ const prompt=source==='ai'?c.prompt.trim():`Photo transformation · ${c.style}`;
+ const task={id:'task-'+Date.now(),source,status:'running',prompt,cfg:{...c},retrying:false};
+ const wk={id:'work-'+Date.now(),type:'gen',source,img:IMGS.ph,status:'processing',time:'Just now',prompt,hue:0};
+ task.work=wk;S.works.unshift(wk);S.activeGenTask=task;
+ S.screen='generating';render();
+ scheduleGeneration(task);
+}
+function scheduleGeneration(task){
+ clearTimeout(task.timer);
+ task.timer=setTimeout(()=>completeGeneration(task),4300);
+}
+function releaseTaskCredit(){S.quota=Math.min(2,S.quota+1)}
+function completeGeneration(task){
+ if(task.status==='done')return;
+ const sc=S.scenario;
+ if(sc==='safetyPrompt'||sc==='safetyPhoto'||sc==='safetyGeneral'){
+   task.status='blocked';task.work.status='failed';task.work.failKind=sc;
+   releaseTaskCredit();S.activeGenTask=null;S.lastGenFail=task;
+   if(S.screen==='generating')showGenBlock(sc);
+   else if(S.screen==='profile')render();
+   return;
+ }
+ if(sc==='network'&&!task.retrying){
+   task.status='network-error';
+   if(S.screen==='generating')showNetworkIssue(task);
+   else if(S.screen==='profile')render();
+   return;
+ }
+ task.status='done';S.activeGenTask=null;
+ const base=Date.now();
+ const prompt=task.prompt||'Tribal phoenix with flame patterns';
+ S.results=[0,1,2,3].map(i=>({id:'r'+base+i,adviceKey:'r'+base+i,img:IMGS.ph,hue:i*37,prompt}));
+ task.work.status='done';task.work.img=IMGS.ph;task.work.hue=0;task.work.prompt=prompt;
+ if(S.screen==='generating'){S.screen='results';render()}
+ else if(S.screen==='profile')render();
+}
+/* ---------- 生成中与失败弹窗 ---------- */
+function renderGenerating(){
+  phone.innerHTML='';
+  const task=S.activeGenTask;
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="x">✕</div><h2></h2></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px">
+  <svg class="spark" viewBox="0 0 24 24" fill="#e0504a"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+  <b style="font-size:19px">The art is arting…</b>
+  <div style="font-size:12px;color:#9a93ab;margin-top:10px;text-align:center;line-height:1.6">Generation usually takes 10–30 seconds.<br>You can leave this page and find the task in Profile.</div>
+  <div class="pbar" style="width:70%;margin-top:26px"><i id="pb"></i></div>
+  <div class="pcard" style="width:100%;margin-top:22px;font-size:11.5px"><b style="color:#fff">Your design is safe</b><br>Uploaded photos are deleted from our servers as soon as your tattoo design is ready.</div></div>`;
+  phone.appendChild(sc);
+  let p=0;const iv=setInterval(()=>{p=Math.min(95,p+Math.random()*6);const b=sc.querySelector('#pb');if(b)b.style.width=p+'%';if(!document.body.contains(sc))clearInterval(iv)},300);
+  sc.querySelector('[data-a=x]').onclick=()=>{
+    const src=task?task.source:S.sub;S.sub=src;S.screen='create';S.tab='create';render();
+    toast('Your task is still running. Find it in Profile.',2400);
+  };
+  if(task&&task.status==='network-error')setTimeout(()=>{if(S.screen==='generating')showNetworkIssue(task)},80);
+}
+function showGenBlock(kind){
+ closeOverlays();
+ const task=S.lastGenFail;
+ const conf={
+  safetyPrompt:{body:'Your prompt didn’t pass our safety checks. Edit it and try again.',action:'Edit Prompt'},
+  safetyPhoto:{body:'Your photo didn’t pass our safety checks. Choose a different photo.',action:'Change Photo'},
+  safetyGeneral:{body:'This design couldn’t be created because of safety restrictions. Edit your input and try again.',action:'Edit Input'}
+ }[kind]||{body:'This design couldn’t be created because of safety restrictions. Edit your input and try again.',action:'Edit Input'};
+ const ov=esc(`<div class="centerov"><div class="dlg">
+ <div style="font-size:32px;color:#e0504a;margin-bottom:7px">!</div><b style="font-size:17px">Design blocked</b>
+ <p style="font-size:12.5px;color:#b6b0c4;margin:10px 0 15px;line-height:1.6">${conf.body}<br><span style="font-size:10.5px;color:#777083">The occupied credit has been released.</span></p>
+ <button class="shbtn" data-a="act">${conf.action}</button><button class="shbtn ghost" data-a="close">Close</button></div></div>`);
+ const backToSource=(openSource)=>{const src=task?task.source:(kind==='safetyPhoto'?'photo':'ai');S.sub=src;S.screen='create';S.tab='create';if(kind==='safetyPrompt'||src==='ai')S.focusPrompt=true;if(openSource)S.openSourceAfterRender=true;render()};
+ ov.querySelector('[data-a=act]').onclick=()=>{ov.remove();backToSource(kind==='safetyPhoto')};
+ ov.querySelector('[data-a=close]').onclick=()=>{ov.remove();backToSource(false)};
+ phone.appendChild(ov);
+}
+function showNetworkIssue(task){
+ closeOverlays();
+ const ov=esc(`<div class="centerov"><div class="dlg">
+ <div style="font-size:31px;margin-bottom:7px">📡</div><b style="font-size:17px">Connection issue</b>
+ <p style="font-size:12.5px;color:#b6b0c4;margin:10px 0 15px;line-height:1.6">Check your internet connection and try again.<br><span style="font-size:10.5px;color:#777083">Retry uses the same task and does not use another credit.</span></p>
+ <button class="shbtn" data-a="retry">Try Again</button><button class="shbtn ghost" data-a="close">Close</button></div></div>`);
+ ov.querySelector('[data-a=retry]').onclick=e=>{
+   const b=e.target;b.disabled=true;b.textContent='Checking…';
+   setTimeout(()=>{ov.remove();task.retrying=true;task.status='running';toast('Retrying the same task…',1600);scheduleGeneration(task)},700);
+ };
+ ov.querySelector('[data-a=close]').onclick=()=>{ov.remove();const src=task?task.source:S.sub;S.sub=src;S.screen='create';S.tab='create';render()};
+ phone.appendChild(ov);
+}
+/* ---------- 结果列表 ---------- */
+function renderResults(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="back">‹</div><h2>Result</h2></div>
+  <div class="sbody"><div style="font-size:14px;font-weight:700;margin:4px 0 12px">Pick an image to continue</div>
+  <div class="grid2" id="gr"></div>
+  <div class="pcard" style="padding-bottom:42px">${escapeHtml(S.results[0]?S.results[0].prompt:'')}<div class="tools">
+  <div data-a="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2.5 2.5 0 00-2.5-2.5H6A2.5 2.5 0 003.5 6v7.5A2.5 2.5 0 006 16h2"/></svg></div>
+  <div data-a="edit"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.1 2.1 0 000-3 2.1 2.1 0 00-3 0L5.5 16z"/></svg></div></div></div>
+  <div class="note">The number of results is decided by the generation response. No locked slots in MVP.</div></div>`;
+  const gr=sc.querySelector('#gr');
+  S.results.forEach(r=>{
+    const cell=esc(`<div class="rcell"><img src="${r.img}" style="filter:hue-rotate(${r.hue}deg)"></div>`);
+    cell.onclick=()=>{S.curResult=r;S.detailFrom='results';S.screen='detail';render()};
+    gr.appendChild(cell);
+  });
+  sc.querySelector('[data-a=back]').onclick=()=>{S.screen='create';render()};
+  sc.querySelector('[data-a=copy]').onclick=()=>toast('Copied');
+  sc.querySelector('[data-a=edit]').onclick=()=>openEditPrompt();
+  phone.appendChild(sc);
+}
+function openEditPrompt(){
+  closeOverlays();
+  const current=S.curResult?S.curResult.prompt:(S.results[0]?S.results[0].prompt:'');
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Edit Prompt</h3>
+  <textarea maxlength="1000" id="editTa">${escapeHtml(current)}</textarea><div class="charline" id="editCnt">${current.length}/1000</div>
+  <div class="fielderr" id="editErr" style="display:none">Inappropriate word detected.</div>
+  <button class="shbtn" data-a="sv">Save</button><button class="shbtn ghost" data-a="cancel">Cancel</button></div>`);
+  const ta=sh.querySelector('#editTa'),btn=sh.querySelector('[data-a=sv]');
+  const check=()=>{sh.querySelector('#editCnt').textContent=ta.value.length+'/1000';const bad=!!sensitiveHit(ta.value);ta.classList.toggle('err',bad);sh.querySelector('#editErr').style.display=bad?'block':'none';btn.disabled=bad||!ta.value.trim()};
+  ta.addEventListener('input',check);check();
+  btn.onclick=()=>{const v=ta.value;if(S.curResult)S.curResult.prompt=v;if(S.results[0]&&!S.curResult)S.results[0].prompt=v;closeOverlays();render();toast('Prompt saved')};
+  sh.querySelector('[data-a=cancel]').onclick=closeOverlays;
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+/* ---------- Tattoo Advice ---------- */
+function adviceKeyFor(r){return r.adviceKey||r.id||((r.img||'')+'-'+(r.hue||0))}
+function startAdvice(key,forceSuccess=false){
+ const old=S.adviceCache[key];
+ if(old&&old.state==='done'&&!forceSuccess){paintAdvice(key);return}
+ S.adviceCache[key]={state:'loading'};paintAdvice(key);
+ clearTimeout(S.adviceTimers[key]);
+ S.adviceTimers[key]=setTimeout(()=>{
+   const fail=S.scenario==='advicefail'&&!forceSuccess&&!S.adviceFailUsed;
+   if(fail)S.adviceFailUsed=true;
+   S.adviceCache[key]=fail?{state:'error'}:{state:'done'};
+   paintAdvice(key);
+ },1500);
+}
+function paintAdvice(key){
+ const adv=phone.querySelector('#advice');if(!adv||!S.curResult||adviceKeyFor(S.curResult)!==key)return;
+ const st=S.adviceCache[key]||{state:'loading'};
+ if(st.state==='loading'){
+  adv.innerHTML=`<div style="display:flex;align-items:center;gap:10px;font-size:13px"><div class="spin" style="width:16px;height:16px;border-width:2px"></div>Analyzing your design…</div>
+  <div class="skeletonline" style="width:72%"></div><div class="skeletonline" style="width:52%"></div>`;
+ }else if(st.state==='error'){
+  adv.innerHTML=`<b style="font-size:13.5px">Tattoo Advice</b><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px"><span style="font-size:12px;color:#cfcad9">Couldn't analyze your design.</span><button class="tretry" data-advice-retry="1">Retry</button></div>`;
+  adv.querySelector('[data-advice-retry]').onclick=()=>startAdvice(key,true);
+ }else{
+  adv.innerHTML=`<div class="advtitle">Tattoo Advice <span class="badge green">Looks tattooable</span></div>
+  <div class="advsec">WHY</div>
+  <div class="advrow"><b>Line density</b><span>Fine lines have enough spacing and should not blur together quickly.</span></div>
+  <div class="advrow"><b>Minimum line width</b><span>The thinnest strokes remain readable at a realistic tattoo size.</span></div>
+  <div class="advrow"><b>Contrast</b><span>Strong dark-to-light contrast should age clearly on skin.</span></div>
+  <div class="advrow"><b>Detail size</b><span>Small decorative elements are still large enough for a stable result.</span></div>
+  <div class="advsec">SUGGESTIONS</div>
+  <ul class="advul"><li>Keep the final size at least palm-sized for this level of detail.</li><li>Confirm line width and placement with a professional tattoo artist.</li></ul>
+  <div class="disclaimer">This is an AI estimate. Always confirm the design with a professional tattoo artist.</div>`;
+ }
+}
+/* ---------- 保存反馈 ---------- */
+function attemptSave(kind){
+ if(S.saving)return;S.saving=true;
+ setTimeout(()=>{
+  S.saving=false;
+  if(S.scenario==='saveperm'){openSavePermission();return}
+  if(S.scenario==='savefail'&&!S.saveFailUsed){S.saveFailUsed=true;toast("Couldn't save. Please try again.",2800);return}
+  toast('Saved');
+ },550);
+}
+function openSavePermission(){
+ closeOverlays();
+ const dim=esc('<div class="dim"></div>');
+ const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Photo access needed</h3>
+ <div style="font-size:12.5px;color:#b6b0c4;line-height:1.65;text-align:center;margin-bottom:14px">Allow photo access in Settings to save.</div>
+ <button class="shbtn" data-a="settings">Open Settings</button><button class="shbtn ghost" data-a="notnow">Not now</button></div>`);
+ sh.querySelector('[data-a=settings]').onclick=()=>{closeOverlays();toast('Opening system Settings…',1800)};
+ sh.querySelector('[data-a=notnow]').onclick=closeOverlays;
+ dim.onclick=closeOverlays;
+ phone.appendChild(dim);phone.appendChild(sh);
+}
+/* ---------- 结果详情 ---------- */
+function renderDetail(){
+  phone.innerHTML='';
+  const r=S.curResult||{id:'demo',adviceKey:'demo',img:IMGS.ph,hue:0,prompt:'Tribal phoenix'};
+  S.curResult=r;
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="back">‹</div><h2>Result</h2><div class="dots" data-a="dots" style="margin-left:auto;position:absolute;right:16px">···</div></div>
+  <div class="sbody" style="padding-bottom:92px"><div class="imgcard"><img src="${r.img}" style="filter:hue-rotate(${r.hue}deg);cursor:zoom-in" data-a="zoom"></div>
+  <div class="pcard" style="padding-bottom:42px">${escapeHtml(r.prompt)}<div class="tools">
+  <div data-a="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2.5 2.5 0 00-2.5-2.5H6A2.5 2.5 0 003.5 6v7.5A2.5 2.5 0 006 16h2"/></svg></div>
+  <div data-a="edit"><svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.1 2.1 0 000-3 2.1 2.1 0 00-3 0L5.5 16z"/></svg></div></div></div>
+  <div class="card" style="margin-top:12px" id="advice"></div>
+  <div class="note">Tap the image to zoom · Tattoo Advice does not use a generation credit</div></div>
+  <div class="opbar"><button class="sv" data-a="save" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><button class="ty" data-a="tryon">Try On</button></div>`;
+  phone.appendChild(sc);
+  const key=adviceKeyFor(r);r.adviceKey=key;
+  startAdvice(key,false);
+  bind(sc,{back(){const target=S.detailFrom==='profile'?'profile':(S.results.length?'results':'create');S.screen=target;if(target==='profile')S.tab='profile';render()},copy:()=>toast('Copied'),edit:openEditPrompt,
+    zoom:()=>openViewer(r.img),
+    save:()=>attemptSave('design'),
+    tryon:enterTryOn,
+    dots:openReportMenu});
+}
+/* ---------- 举报 ---------- */
+function openReportMenu(){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet"><div class="grab"></div>
+  <div class="mitem red" data-a="report">⚑ Report</div><div class="mitem" data-a="cancel">Cancel</div></div>`);
+  sh.querySelector('[data-a=report]').onclick=()=>{closeOverlays();openReport()};
+  sh.querySelector('[data-a=cancel]').onclick=closeOverlays;
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function openReport(){
+  closeOverlays();
+  const reasons=['Sexual content or nudity','Violence or gore','Hate or discrimination','Privacy violation','Other'];
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet" style="max-height:86%"><div class="grab"></div><h3>Report this design</h3>
+  <div class="scr">${reasons.map(r=>`<div class="optrow" data-r="${r}">${r}<span class="ck"></span></div>`).join('')}
+  <textarea maxlength="500" id="reasonTa" style="height:88px;margin-top:2px" placeholder="Add details (required for Other)"></textarea>
+  <div class="charline" id="rcnt">0/500</div><div class="fielderr" id="reportErr" style="display:none"></div></div>
+  <button class="shbtn" data-a="sub" disabled>Submit</button></div>`);
+  let sel=null,sending=false;
+  const ta=sh.querySelector('#reasonTa'),btn=sh.querySelector('[data-a=sub]'),err=sh.querySelector('#reportErr');
+  const valid=()=>{const reason=ta.value.trim();return (sel&&sel!=='Other')||reason.length>0};
+  const refresh=()=>{sh.querySelector('#rcnt').textContent=ta.value.length+'/500';btn.disabled=!valid()||sending;err.style.display='none'};
+  sh.querySelector('.scr').addEventListener('click',e=>{const r=e.target.closest('.optrow');if(r){sel=r.dataset.r;sh.querySelectorAll('.optrow').forEach(x=>x.classList.toggle('on',x===r));refresh()}});
+  ta.addEventListener('input',refresh);
+  btn.onclick=()=>{
+    if(!valid()||sending)return;
+    sending=true;btn.disabled=true;btn.textContent='Sending…';err.style.display='none';
+    setTimeout(()=>{
+      if(S.scenario==='reportfail'&&!S.reportFailUsed){
+        S.reportFailUsed=true;sending=false;btn.disabled=false;btn.textContent='Submit';
+        err.textContent="Couldn't send your report. Try again.";err.style.display='block';return;
+      }
+      closeOverlays();showReportSent();
+    },850);
+  };
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);refresh();
+}
+function showReportSent(){
+ const ov=esc(`<div class="centerov"><div class="dlg">
+ <div style="font-size:34px;color:#7fe0a8;margin-bottom:8px">✓</div><b style="font-size:17px">Report sent successfully</b>
+ <p style="font-size:12px;color:#b6b0c4;margin:9px 0 14px;line-height:1.55">Thanks for helping keep Tattoo AI safe.</p>
+ <button class="shbtn" data-a="ok">OK</button></div></div>`);
+ ov.querySelector('[data-a=ok]').onclick=()=>ov.remove();
+ phone.appendChild(ov);
+}
+/* ---------- Try On 权限与取景 ---------- */
+function enterTryOn(){
+ if(S.camPermTryon==='granted'){S.screen='vf';render();return}
+ if(S.camPermTryon==='denied'){S.screen='camdenied';render();return}
+ requestCamera('tryon',()=>{S.screen='vf';render()});
+}
+function renderCamDenied(){
+ phone.innerHTML='';
+ const sc=esc(`<div class="screen" style="background:#000"></div>`);
+ sc.innerHTML=`<div class="dhead"><div class="back" data-a="back">‹</div><h2>Try On</h2></div>
+ <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 42px;text-align:center">
+ <div style="font-size:44px">📷</div><b style="font-size:18px;margin-top:16px">Camera unavailable</b>
+ <p style="font-size:12.5px;color:#9a93ab;margin-top:10px;line-height:1.65">Tattoo AI can’t access your camera. Enable access in Settings, or choose a photo from Gallery.</p>
+ <button class="shbtn" data-a="settings" style="margin-top:24px">Open Settings</button>
+ <button class="shbtn ghost" data-a="gallery">Gallery</button></div>`;
+ phone.appendChild(sc);
+ bind(sc,{back(){S.screen='detail';render()},settings(){toast('Opening system Settings…',1800)},gallery(){S.screen='preview';render();toast('Photo selected from Gallery',1700)}});
+}
+function renderVF(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="background:#000"></div>`);
+  sc.innerHTML=`<img class="vfimg" src="${IMGS.skin}">
+  <img class="ovtat" src="${S.curResult?S.curResult.img:IMGS.ph}" style="left:36%;top:36%;width:150px;transform:rotate(-8deg)">
+  <div class="dhead" style="position:absolute;top:0;left:0;right:0;z-index:5"><div class="back" data-a="x" style="background:rgba(15,12,22,.55)">✕</div></div>
+  <div class="camtools"><div class="camctl ${S.flash?'lit':''}" data-a="flash">⚡<small>${S.flash?'ON':'OFF'}</small></div><div class="camctl" data-a="info">ⓘ</div></div>
+  <div style="position:absolute;top:64px;left:0;right:130px;text-align:center;font-size:11.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.6);padding:0 12px;z-index:4">Capture a photo to see how the tattoo looks on your skin.</div>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 22px 28px;display:flex;align-items:center;justify-content:space-between;z-index:5">
+  <div style="width:42px;height:42px;border-radius:50%;background:rgba(15,12,22,.55);display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer" data-a="gal">Gallery</div>
+  <div style="width:64px;height:64px;border-radius:50%;border:5px solid #fff;cursor:pointer" data-a="cap"></div>
+  <div style="width:42px;height:42px;border-radius:50%;background:rgba(15,12,22,.55);display:flex;align-items:center;justify-content:center;cursor:pointer" data-a="flip">${S.frontCamera?'⤺':'⤻'}</div></div>`;
+  phone.appendChild(sc);
+  bind(sc,{x(){S.screen='detail';render()},cap(){S.screen='preview';render()},gal(){S.screen='preview';render();toast('Photo selected from Gallery',1700)},flip(){S.frontCamera=!S.frontCamera;renderVF();toast('Camera switched. Tattoo kept.',1500)},flash(){S.flash=!S.flash;renderVF()},info:openTryOnInfo});
+}
+function openTryOnInfo(){
+ closeOverlays();
+ const dim=esc('<div class="dim"></div>');
+ const sh=esc(`<div class="sheet"><div class="grab"></div><h3>How Try On works</h3>
+ <div class="scr" style="font-size:12.5px;color:#cfcad9;line-height:1.75">
+ <p>1. Point the camera at clean, uncovered skin.</p><p>2. Move closer or farther away until the tattoo size looks right.</p><p>3. Capture a photo, then tap Fit to Skin for a realistic AI placement.</p></div>
+ <button class="shbtn" data-a="ok">Got it</button></div>`);
+ sh.querySelector('[data-a=ok]').onclick=closeOverlays;
+ dim.onclick=closeOverlays;
+ phone.appendChild(dim);phone.appendChild(sh);
+}
+function renderPreview(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="background:#000"></div>`);
+  sc.innerHTML=`<img class="vfimg" src="${IMGS.skin}">
+  <img class="ovtat" src="${S.curResult?S.curResult.img:IMGS.ph}" style="left:36%;top:36%;width:150px;transform:rotate(-8deg)">
+  <div class="dhead" style="position:absolute;top:0;left:0;right:0;z-index:5"><div class="back" data-a="back" style="background:rgba(15,12,22,.55)">‹</div></div>
+  <div class="opbar" style="background:linear-gradient(transparent,rgba(0,0,0,.6) 45%)"><button class="sv" data-a="save" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button><button class="ty" data-a="fit">✦ Fit to Skin</button></div>`;
+  phone.appendChild(sc);
+  bind(sc,{back(){S.screen='vf';render()},save:()=>attemptSave('photo'),fit(){submitFit('tryon')}});
+}
+/* ---------- Fit 提交与等待页（TryOn 与 Fit 共用） ---------- */
+function submitFit(kind){
+ if(S.quota<=0){openQuotaPanel();return}
+ S.quota--;
+ const wk={id:'fit-'+Date.now(),type:'fit',kind,img:IMGS.rose,status:'processing',time:'Just now',retried:false,jobActive:false,timer:null};
+ S.works.unshift(wk);S.activeFitWork=wk;S.waitKind=kind;S.waitReturn=kind==='fit'?'fit':'detail';
+ S.screen='wait';render();scheduleFitCompletion(wk,5600);
+ toast('Submitted. One daily credit is occupied.',1800);
+}
+function scheduleFitCompletion(wk,delay=5600){
+ clearTimeout(wk.timer);wk.jobActive=true;
+ wk.timer=setTimeout(()=>{wk.jobActive=false;finishFit(wk)},delay);
+}
+function finishFit(wk){
+ if(S.scenario==='fitfail'&&!wk.retried){
+  wk.status='failed';
+  if(S.screen==='wait'&&S.activeFitWork===wk)showFitFail(wk);
+  else if(S.screen==='profile')render();
+  return;
+ }
+ wk.status='done';wk.img=IMGS.rose;
+ if(S.screen==='wait'&&S.activeFitWork===wk){S.fitDetailBack=S.waitReturn;S.screen='fitdetail';render()}
+ else if(S.screen==='profile')render();
+}
+function renderWait(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="x">✕</div><h2></h2></div>
+  <div class="exwrap" id="exw"><img class="eximg on" src="${IMGS.hand}"><img class="eximg" src="${IMGS.rose}"><img class="eximg" src="${IMGS.bird}"><div class="exbadge">Example</div></div>
+  <svg class="spark" viewBox="0 0 24 24" fill="#e0504a"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+  <div class="pbar" style="margin:0 50px"><i id="pb"></i></div>
+  <div style="text-align:center;margin-top:26px;padding:0 30px"><b style="font-size:16.5px;display:block;margin-bottom:9px">Placing your tattoo on your skin…</b><span style="font-size:11.5px;color:#9a93ab;line-height:1.6">Please wait a moment, or you can view the results in Profile later.</span></div>`;
+  phone.appendChild(sc);
+  const w=sc.querySelector('#exw'),imgs=[...w.querySelectorAll('.eximg')];
+  let cur=0,timer=null;
+  const show=n=>{cur=(n+imgs.length)%imgs.length;imgs.forEach((im,i)=>im.classList.toggle('on',i===cur))};
+  const auto=()=>{clearInterval(timer);timer=setInterval(()=>show(cur+1),3000)};
+  auto();
+  let sx=null,dx=0;
+  w.addEventListener('pointerdown',e=>{sx=e.clientX;dx=0;clearInterval(timer);w.setPointerCapture(e.pointerId)});
+  w.addEventListener('pointermove',e=>{if(sx===null)return;dx=e.clientX-sx;imgs[cur].style.transform=`translateX(${dx}px)`});
+  const end=e=>{if(sx===null)return;const d=(e&&typeof e.clientX==='number')?e.clientX-sx:dx;sx=null;imgs[cur].style.transform='';if(Math.abs(d)>50)show(cur+(d<0?1:-1));auto()};
+  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+  let p=0;const iv=setInterval(()=>{p=Math.min(95,p+Math.random()*5);const b=sc.querySelector('#pb');if(b)b.style.width=p+'%';if(!document.body.contains(sc)){clearInterval(iv);clearInterval(timer)}},320);
+  sc.querySelector('[data-a=x]').onclick=()=>{
+    if(S.waitReturn==='profile'){S.screen='profile';S.tab='profile'}
+    else if(S.waitKind==='fit'){S.screen='fit';S.tab='fit'}
+    else{S.screen='detail'}
+    render();toast('Your fit continues in the background. Check Profile later.',2400);
+  };
+}
+function showFitFail(wk){
+  const ov=esc(`<div class="centerov"><div class="dlg">
+  <b style="font-size:16.5px">Couldn’t fit your tattoo</b>
+  <p style="font-size:12px;color:#b6b0c4;margin:9px 0 16px;line-height:1.6">Retry uses the same photo and tattoo.<br>Cancel keeps your photo and position.</p>
+  <button class="shbtn" data-a="rt">Retry</button>
+  <button class="shbtn ghost" data-a="cc">Cancel</button></div></div>`);
+  ov.querySelector('[data-a=rt]').onclick=()=>{
+    ov.remove();wk.retried=true;wk.status='processing';S.activeFitWork=wk;
+    S.scenario='ok';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.s==='ok'));
+    if(S.screen!=='wait'){S.screen='wait';render()}else renderWait();
+    scheduleFitCompletion(wk,2800);
+  };
+  ov.querySelector('[data-a=cc]').onclick=()=>{
+    ov.remove();wk.status='failed';S.activeFitWork=null;
+    if(S.waitKind==='fit'){S.screen='fit'}else{S.screen='preview'}
+    render();toast('Your photo and position were kept.',1800);
+  };
+  phone.appendChild(ov);
+}
+/* ---------- 贴合结果详情（TryOn/Fit 共用） ---------- */
+function renderFitDetail(){
+  phone.innerHTML='';
+  const fitTab=S.waitKind==='fit';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="back">‹</div><h2>Result</h2></div>
+  <div class="sbody" style="padding-bottom:92px"><div class="imgcard"><img src="${IMGS.rose}" style="cursor:zoom-in" data-a="zoom"></div>
+  <div class="note">AI fit result · Tap the image to zoom.</div></div>
+  <div class="opbar" style="justify-content:center">${fitTab?`<button class="ty" data-a="save" style="display:flex;align-items:center;gap:8px"><svg style="width:20px;height:20px;stroke:#111;fill:none;stroke-width:2.2;stroke-linecap:round" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Save</button>`:`<button class="sv" data-a="save" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button>`}</div>`;
+  phone.appendChild(sc);
+  bind(sc,{back(){
+    if(S.fitDetailBack==='profile'){S.screen='profile';S.tab='profile'}
+    else if(fitTab){S.screen='fit';S.tab='fit'}
+    else{S.screen='detail'}
+    render();
+  },zoom:()=>openViewer(IMGS.rose),save:()=>attemptSave('fit')});
+}
+/* ---------- Fit TAB ---------- */
+function renderFit(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="logo" style="text-align:center;font-size:17px">Fit Tattoo</div>
+  <div class="sbody" style="padding-top:2px;padding-bottom:92px">
+  ${S.fitSkin&&S.fitTattoo?`<div style="position:relative;margin-bottom:4px;height:330px;border-radius:16px;overflow:hidden;touch-action:none;background:#000" id="stage"><img src="${S.fitSkin}" style="width:100%;height:100%;object-fit:cover"><img class="ovtat" id="ovt" src="${S.fitTattoo}" style="position:absolute;cursor:grab;outline:1.5px dashed rgba(255,255,255,.55);outline-offset:5px;pointer-events:auto"></div><div style="text-align:center;font-size:10px;color:#8d869c;margin-bottom:10px">Drag to move · Pinch to resize · Twist to rotate · <span data-a="posreset" style="color:#7db8ff;cursor:pointer">Reset</span></div>`:`<div style="border-radius:16px;overflow:hidden;margin-bottom:12px;position:relative"><img src="${IMGS.rose}" style="width:100%;height:150px;object-fit:cover;object-position:50% 30%"><div style="position:absolute;inset:0;background:linear-gradient(transparent,rgba(15,12,22,.75));display:flex;align-items:flex-end;padding:10px 12px;font-size:11px;color:#e8e4f0">Skin photo + tattoo design → realistic AI fit preview</div></div>`}
+  ${S.fitSkin&&S.fitTattoo?``:`<div style="text-align:center;margin-bottom:14px"><span style="font-size:12px;padding:8px 18px;border-radius:99px;background:rgba(255,255,255,.09);cursor:pointer" data-a="tips">💡 Fit tips</span></div>`}
+  <div class="sttl" style="margin-top:2px">Clear skin photo</div>
+  ${S.fitSkin?`<div class="fillcard"><div class="fcwrap"><img class="fc-img" src="${S.fitSkin}" data-a="skin"><div class="fc-del" data-a="skindel">✕</div></div></div>`:`<div class="upl" data-a="skin"><b>＋ Upload a photo of your skin</b>Well-lit, in focus, no clothing covering the area.</div>`}
+  <div class="sttl">Tattoo design</div>
+  ${S.fitTattoo?`<div class="fillcard"><div class="fcwrap"><img class="fc-img" src="${S.fitTattoo}" data-a="tat"><div class="fc-del" data-a="tatdel">✕</div></div></div>`:`<div class="upl" data-a="tat"><b>＋ Choose a tattoo design</b>Pick from your creations or upload your own.</div>`}
+  </div>
+  <button class="cta ${S.fitSkin&&S.fitTattoo?'':'off'}" data-a="gen">Generate</button>
+  ${svgTab()}`;
+  phone.appendChild(sc);
+  bind(sc,{
+    skin:openFitSource,
+    tat:openFitPicker,
+    skindel(){S.fitSkin=null;render();toast('Photo removed',1400)},
+    tatdel(){S.fitTattoo=null;S.fitTattooSrc='';render();toast('Tattoo design removed',1400)},
+    tips:openFitTips,
+    gen(){
+      if(!(S.fitSkin&&S.fitTattoo)){toast('Add a skin photo and a tattoo design first',2200);return}
+      submitFit('fit');
+    },
+    posreset(){S.fitPos=null;render();toast('Position reset',1300)},
+    'tab-create':goCreateTab,
+    'tab-fit'(){},
+    'tab-profile':goProfileTab
+  });
+  if(S.fitSkin&&S.fitTattoo)attachFitInteract(sc);
+}
+function attachFitInteract(sc){
+  const ov=sc.querySelector('#ovt'),st=sc.querySelector('#stage');
+  if(!ov||!st)return;
+  let pos=S.fitPos||{x:34,y:32,rot:-8,w:130},pd=null;
+  const place=()=>{ov.style.left=pos.x+'%';ov.style.top=pos.y+'%';ov.style.width=pos.w+'px';ov.style.transform=`rotate(${pos.rot}deg)`;S.fitPos={...pos}};
+  place();
+  ov.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY};ov.setPointerCapture(e.pointerId);e.preventDefault()});
+  ov.addEventListener('pointermove',e=>{if(!pd)return;const r=st.getBoundingClientRect();pos.x+=(e.clientX-pd.x)/r.width*100;pos.y+=(e.clientY-pd.y)/r.height*100;pos.x=Math.max(0,Math.min(85,pos.x));pos.y=Math.max(0,Math.min(90,pos.y));pd={x:e.clientX,y:e.clientY};place()});
+  ov.addEventListener('pointerup',()=>pd=null);
+  st.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey){pos.rot+=e.deltaY<0?8:-8}else{pos.w=Math.max(40,Math.min(380,pos.w+(e.deltaY<0?12:-12)))}place()},{passive:false});
+  const pts=new Map();let pinch=null;
+  const distAng=()=>{const p=[...pts.values()];if(p.length<2)return null;const dx=p[1].x-p[0].x,dy=p[1].y-p[0].y;return{d:Math.hypot(dx,dy),a:Math.atan2(dy,dx)*180/Math.PI}};
+  st.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=distAng();if(pts.size===2&&m){pinch={...m,w:pos.w,rot:pos.rot};pd=null}});
+  st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=distAng();if(pts.size===2&&pinch&&m&&pinch.d>0){pos.w=Math.max(40,Math.min(380,pinch.w*m.d/pinch.d));pos.rot=pinch.rot+m.a-pinch.a;place()}});
+  const endPinch=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+  st.addEventListener('pointerup',endPinch);st.addEventListener('pointercancel',endPinch);
+}
+function openFitTips(){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet" style="max-height:90%"><div class="grab"></div><h3>Fit tips</h3><div class="scr">
+  <div style="font-size:13px;font-weight:700;margin-bottom:8px">Skin photo</div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+  ${[['Clear &amp; well-lit','✓','#2fb36b'],['Blurry','✕','#e0504a'],['Too dark','✕','#e0504a']].map((t,i)=>`<div style="flex:1;text-align:center;font-size:10px;color:#cfcad9"><div style="aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;margin-bottom:5px"><img src="${IMGS.skin}" style="width:100%;height:100%;object-fit:cover;${i===1?'filter:blur(5px)':i===2?'filter:brightness(.35)':''}"><span style="position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:${t[2]};color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center">${t[1]}</span></div>${t[0]}</div>`).join('')}</div>
+  <div style="font-size:11px;color:#9a93ab;margin-bottom:14px">Show the whole area, skin uncovered, shot straight on.</div>
+  <div style="font-size:13px;font-weight:700;margin-bottom:8px">Tattoo design</div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+  ${[['Plain light background','✓','#2fb36b',''],['Cut off','✕','#e0504a','object-position:top;transform:scale(1.6);transform-origin:top'],['Busy background','✕','#e0504a','filter:saturate(.3) brightness(.8)']].map(t=>`<div style="flex:1;text-align:center;font-size:10px;color:#cfcad9"><div style="aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;margin-bottom:5px;background:#fff"><img src="${IMGS.ph}" style="width:100%;height:100%;object-fit:cover;${t[3]}"><span style="position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:${t[2]};color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center">${t[1]}</span></div>${t[0]}</div>`).join('')}</div>
+  <div style="font-size:11px;color:#9a93ab">Use the complete design, high contrast, no shadows.</div>
+  </div><button class="shbtn" data-a="ok">Got it</button></div>`);
+  sh.querySelector('[data-a=ok]').onclick=closeOverlays;
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function openFitSource(){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
+  <div class="optrow" data-a="cam">📷&ensp;Camera</div><div class="optrow" data-a="gal">🖼&ensp;Gallery</div></div>`);
+  sh.querySelector('[data-a=cam]').onclick=()=>handleCameraChoice('fit','fitskin','fit');
+  sh.querySelector('[data-a=gal]').onclick=()=>goCrop('fitskin','fit');
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function openFitPicker(){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const creations=S.works.filter(w=>w.type==='gen'&&w.status==='done');
+  const tab=S.fitPickerTab||'created';
+  const ups=S.fitUploads;
+  const editing=S.fitPickerEdit&&tab==='upload';
+  const sh=esc(`<div class="sheet" style="max-height:87%"><div class="grab"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><h3 style="margin:0">Choose a tattoo design</h3>${tab==='upload'&&ups.length?`<span data-a="edit" style="font-size:13px;color:#7db8ff;cursor:pointer;padding:6px 4px;font-weight:600">${editing?'Done':'Edit'}</span>`:''}</div>
+  <div class="ptabs"><span class="ptab ${tab==='upload'?'on':''}" data-a="tabup">Upload</span><span class="ptab ${tab==='created'?'on':''}" data-a="tabcr">Created</span></div>
+  <div class="scr"><div class="grid3" id="pg"></div><div id="pempty" style="text-align:center;font-size:11px;color:#8d869c;line-height:1.6;margin:14px 8px"></div></div></div>`);
+  const pg=sh.querySelector('#pg'),pe=sh.querySelector('#pempty');
+  sh.querySelector('[data-a=tabup]').onclick=()=>{S.fitPickerTab='upload';S.fitPickerEdit=false;openFitPicker()};
+  sh.querySelector('[data-a=tabcr]').onclick=()=>{S.fitPickerTab='created';S.fitPickerEdit=false;openFitPicker()};
+  const ed=sh.querySelector('[data-a=edit]');
+  if(ed)ed.onclick=()=>{S.fitPickerEdit=!S.fitPickerEdit;openFitPicker()};
+  const pick=(img,src)=>{S.fitTattoo=img;S.fitTattooSrc=src;S.fitPickerEdit=false;closeOverlays();render();toast('Tattoo design selected',1500)};
+  if(tab==='upload'){
+    const up=esc(`<div class="gcell" style="background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfcad9;font-size:11px;gap:4px"><b style="font-size:26px;font-weight:300">＋</b>Upload</div>`);
+    up.onclick=()=>{closeOverlays();openFitTattooSource()};
+    pg.appendChild(up);
+    ups.forEach((u,idx)=>{
+      const cell=esc(`<div class="gcell" style="position:relative"><img src="${u.img}" style="filter:hue-rotate(${u.hue||0}deg)">${editing?'<div class="cdel">✕</div>':''}</div>`);
+      if(editing){
+        cell.querySelector('.cdel').onclick=ev=>{ev.stopPropagation();S.fitUploads.splice(idx,1);if(S.fitTattoo===u.img&&S.fitTattooSrc==='Uploaded'){S.fitTattoo=null;S.fitTattooSrc=''}openFitPicker();render();toast('Upload deleted',1400)};
+        cell.onclick=()=>toast('Tap Done to finish editing',1500);
+      }else{
+        cell.onclick=()=>pick(u.img,'Uploaded');
+      }
+      pg.appendChild(cell);
+    });
+    if(!ups.length)pe.innerHTML='No uploads yet — upload a design or pick one from Created.';
+  }else{
+    creations.forEach(wk=>{
+      const cell=esc(`<div class="gcell"><img src="${wk.img}" style="filter:hue-rotate(${wk.hue||0}deg)"></div>`);
+      cell.onclick=()=>pick(wk.img,'From your creations');
+      pg.appendChild(cell);
+    });
+    if(!creations.length)pe.innerHTML='No creations yet — upload a design or create one first.';
+  }
+  dim.onclick=()=>{S.fitPickerEdit=false;closeOverlays()};
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function openFitTattooSource(){
+ closeOverlays();
+ const dim=esc('<div class="dim"></div>');
+ const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
+ <div class="optrow" data-a="cam">📷&ensp;Camera</div><div class="optrow" data-a="gal">🖼&ensp;Gallery</div></div>`);
+ sh.querySelector('[data-a=cam]').onclick=()=>handleCameraChoice('fit','fittat','fit');
+ sh.querySelector('[data-a=gal]').onclick=()=>goCrop('fittat','fit');
+ dim.onclick=closeOverlays;
+ phone.appendChild(dim);phone.appendChild(sh);
+}
+/* ---------- Profile ---------- */
+function renderProfile(){
+  phone.innerHTML='';
+  if(S.profileMode==='idle'){
+    S.profileMode='loading';
+    setTimeout(()=>{
+      if(S.scenario==='profileerror'&&!S.profileError){S.profileMode='error';S.profileError=true}
+      else S.profileMode='ready';
+      if(S.screen==='profile')render();
+    },1500);
+  }
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="logo" style="display:flex;align-items:center">Profile<span style="margin-left:auto;font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center" data-a="gear">⚙</span></div>
+  <div class="sbody" style="padding-top:4px;padding-bottom:92px" id="profileBody"></div>
+  ${svgTab()}`;
+  phone.appendChild(sc);
+  const body=sc.querySelector('#profileBody');
+  if(S.profileMode==='loading'){
+    body.innerHTML=`<div style="font-size:14px;font-weight:700;margin:4px 0 12px">Creations</div><div class="grid2">${'<div class="skel"></div>'.repeat(6)}</div><div class="note">Loading your creations…</div>`;
+  }else if(S.profileMode==='error'){
+    body.innerHTML=`<div class="emptywrap"><div style="font-size:42px">⚠</div><b style="font-size:16px;margin-top:12px">Couldn't load your creations</b><p style="font-size:12px;color:#9a93ab;margin:9px 0 16px;line-height:1.6">Check your connection and try again.</p><button class="shbtn" data-a="retryload" style="width:180px">Retry</button></div>`;
+    body.querySelector('[data-a=retryload]').onclick=()=>{S.profileMode='idle';render()};
+  }else if(!S.works.length){
+    body.innerHTML=`<div class="emptywrap"><div class="emptyart"><img src="${IMGS.ph}"></div><b style="font-size:17px">No creations yet</b><p style="font-size:12px;color:#9a93ab;margin:9px 0 18px;line-height:1.6">Your generated tattoos and fit results will appear here.</p><button class="shbtn" data-a="gocreate" style="width:190px">Go to Create</button></div>`;
+    body.querySelector('[data-a=gocreate]').onclick=goCreateTab;
+  }else{
+    body.innerHTML=`${S.scenario==='profilerefresh'?'<div class="banner">Couldn’t refresh. Showing your saved list.</div>':''}<div style="font-size:14px;font-weight:700;margin:4px 0 12px">Creations</div><div class="grid2" id="gr"></div>
+    <div class="note">Processing, failed, and finished fit records all appear here.<br>Thumbnail errors keep the record and can be retried.</div>`;
+    const gr=body.querySelector('#gr');
+    S.works.forEach((wk,i)=>{
+      let inner;
+      if(wk.status==='processing')inner=`<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div class="spin" style="width:22px;height:22px"></div><span style="font-size:10px;color:#9a93ab">Processing…</span></div>`;
+      else if(wk.status==='failed')inner=`<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span style="color:#e0504a;font-size:16px">⚠</span><span style="font-size:10.5px;color:#e0504a">Failed</span><span style="font-size:9.5px;color:#9a93ab">Tap to retry</span></div>`;
+      else if(wk.thumbLoading)inner=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"><div class="spin" style="width:22px;height:22px"></div></div>`;
+      else if(wk.thumbError)inner=`<div class="thumbfail"><span style="font-size:20px">🖼</span><span>Image unavailable</span><button class="tretry" data-thumb-retry="${wk.id}">Retry</button></div>`;
+      else inner=`<img src="${wk.img}" ${wk.hue?`style="filter:hue-rotate(${wk.hue}deg)"`:''}>`;
+      const cell=esc(`<div class="pcell">${inner}<div class="menu" data-m="${i}">···</div><div class="st">${wk.type==='fit'?'Fit · ':''}${wk.time}</div></div>`);
+      cell.onclick=e=>{
+        if(e.target.closest('.menu'))return;
+        const tr=e.target.closest('[data-thumb-retry]');
+        if(tr){retryThumb(wk);return}
+        if(wk.status==='processing'){
+          if(wk.type==='fit'){S.activeFitWork=wk;S.waitKind=wk.kind||'tryon';S.waitReturn='profile';S.screen='wait';render()}
+          else if(S.activeGenTask&&S.activeGenTask.work===wk){S.screen='generating';render()}
+          else toast('This task is still being restored.',1800);
+        }
+        else if(wk.status==='failed'){
+          if(wk.type==='fit'){wk.status='processing';wk.retried=true;S.activeFitWork=wk;S.waitKind=wk.kind||'tryon';S.waitReturn='profile';S.screen='wait';render();scheduleFitCompletion(wk,3600);toast('Retrying with the saved materials',1900)}
+          else toast('This generation failed. Start a new one from Create.',2200);
+        }
+        else if(wk.type==='fit'){S.waitKind=wk.kind||'tryon';S.fitDetailBack='profile';S.screen='fitdetail';render()}
+        else{S.curResult={id:wk.id,adviceKey:wk.id,img:wk.img,hue:wk.hue||0,prompt:wk.prompt||'Tribal phoenix with flame patterns'};S.detailFrom='profile';S.screen='detail';render()}
+      };
+      cell.querySelector('.menu').onclick=e=>{e.stopPropagation();openWorkMenu(wk)};
+      gr.appendChild(cell);
+    });
+  }
+  bind(sc,{gear(){S.screen='settings';render()},'tab-create':goCreateTab,'tab-fit':goFitTab,'tab-profile'(){}});
+}
+function retryThumb(wk){
+ wk.thumbLoading=true;render();
+ setTimeout(()=>{wk.thumbLoading=false;wk.thumbError=false;if(S.screen==='profile')render();toast('Thumbnail loaded',1300)},750);
+}
+function openWorkMenu(wk){
+  closeOverlays();
+  const dim=esc('<div class="dim"></div>');
+  const proc=wk.status==='processing';
+  const sh=esc(`<div class="sheet"><div class="grab"></div>
+  <div class="mitem red" data-a="del" style="${proc?'opacity:.4':''}">Delete</div>
+  <div class="mitem" data-a="cancel">Cancel</div></div>`);
+  sh.querySelector('[data-a=del]').onclick=()=>{
+    if(proc){toast('Available after processing finishes.',2100);return}
+    closeOverlays();confirmDelete(wk);
+  };
+  sh.querySelector('[data-a=cancel]').onclick=closeOverlays;
+  dim.onclick=closeOverlays;
+  phone.appendChild(dim);phone.appendChild(sh);
+}
+function confirmDelete(wk){
+  const ov=esc(`<div class="centerov"><div class="dlg">
+  <b style="font-size:16px">Delete this creation?</b>
+  <p style="font-size:12px;color:#b6b0c4;margin:9px 0 16px;line-height:1.6">This can’t be undone. Files already saved to your photo library will not be deleted.</p>
+  <button class="shbtn" data-a="yes" style="background:#e0504a;color:#fff">Delete</button>
+  <button class="shbtn ghost" data-a="no">Cancel</button></div></div>`);
+  ov.querySelector('[data-a=yes]').onclick=()=>{const i=S.works.indexOf(wk);if(i>=0)S.works.splice(i,1);ov.remove();render();toast('Deleted')};
+  ov.querySelector('[data-a=no]').onclick=()=>ov.remove();
+  phone.appendChild(ov);
+}
+/* ---------- 设置 ---------- */
+function renderSettings(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="back">‹</div><h2>Settings</h2></div>
+  <div class="sbody">
+  <div class="strow" data-a="share">Share the App<span>›</span></div>
+  <div class="strow" data-a="pp">Privacy Policy<span>›</span></div>
+  <div class="strow" data-a="tt">Terms of Service<span>›</span></div>
+  <div class="strow" data-a="ver">Tattoo AI<span>1.0.0 (100)</span></div>
+  <div class="note">No sign-in, membership, or payment entry in MVP.</div></div>`;
+  phone.appendChild(sc);
+  bind(sc,{back(){S.screen='profile';render()},share:()=>toast('Opening the system share sheet…',1800),pp:()=>toast('Opening Privacy Policy…',1600),tt:()=>toast('Opening Terms of Service…',1600),ver:()=>{}});
+}
+/* ---------- 路由 ---------- */
+function render(){
+  closeOverlays();
+  const routes={splash:renderSplash,create:renderCreate,crop:renderCrop,generating:renderGenerating,results:renderResults,
+  detail:renderDetail,vf:renderVF,camdenied:renderCamDenied,preview:renderPreview,wait:renderWait,fitdetail:renderFitDetail,
+  fit:renderFit,profile:renderProfile,settings:renderSettings};
+  (routes[S.screen]||renderCreate)();
+}
+/* ---------- 场景开关 ---------- */
+function markChip(v){document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.s===v))}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  const v=c.dataset.s;
+  if(v==='reset'){
+    S.quota=2;S.scenario='ok';markChip('ok');toast('Quota reset to 2.');if(S.screen==='create')render();return;
+  }
+  if(v==='resetdemo'){location.reload();return}
+  markChip(v);S.scenario=v;
+  S.saveFailUsed=false;S.reportFailUsed=false;
+  if(v==='quota')S.quota=0;
+  if(v==='advicefail'){S.adviceCache={};S.adviceFailUsed=false}
+  if(v==='profileskeleton'||v==='profileerror'){S.profileMode='idle';if(v==='profileerror')S.profileError=false}
+  render();
+  toast('Scenario updated.',1300);
+});
+/* ---------- 演示种子任务完成 ---------- */
+const seedFit=S.works.find(x=>x.id==='seed-fit-processing');
+if(seedFit)scheduleFitCompletion(seedFit,6500);
+render();
+</script></body></html>

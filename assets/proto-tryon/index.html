@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try On 试戴流程交互原型</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;padding:18px 8px;color:#17202c}
+.panel{width:430px;max-width:100%;margin-bottom:14px}
+.panel h3{font-size:14px;color:#33475e;margin:0 4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}
+.chip{border:1px solid #c3d0dd;background:#fff;color:#1f3a54;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+.chip.on{background:#1f3a54;color:#fff;border-color:#1f3a54}
+.hint{font-size:12px;color:#7d8fa3;margin:8px 4px 0;line-height:1.6}
+.phone{width:400px;height:840px;border-radius:44px;border:10px solid #101418;box-shadow:0 18px 50px rgba(15,35,60,.25);overflow:hidden;position:relative;background:linear-gradient(168deg,#17141f 0%,#241d33 45%,#0f0d16 100%)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff}
+.dhead{padding:20px 18px 12px;display:flex;align-items:center}
+.dhead .back,.xbtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.dhead .back svg,.xbtn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dhead h2{flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:40px}
+.dbody{flex:1;overflow-y:auto;padding:8px 18px 120px;scrollbar-width:none}
+.dbody::-webkit-scrollbar{display:none}
+.imgcard{border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);overflow:hidden;position:relative;min-height:200px;display:flex;align-items:center;justify-content:center}
+.imgcard img{width:100%;display:block}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(30,26,44,.95);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13.5px;padding:11px 20px;border-radius:999px;z-index:70;white-space:nowrap;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.zv{position:absolute;inset:0;background:#000;z-index:60;touch-action:none;overflow:hidden}
+.zv img{position:absolute;user-select:none;-webkit-user-drag:none;max-width:none}
+.zvx{position:absolute;top:18px;left:16px;width:44px;height:44px;border-radius:50%;background:rgba(20,20,24,.55);border:1.5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:61}
+.zvx svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.zvhint{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:rgba(255,255,255,.5);font-size:11.5px;z-index:61;pointer-events:none}
+.note{font-size:11px;color:#6f6780;text-align:center;margin-top:14px;line-height:1.6}
+
+
+.vf{position:absolute;inset:0;overflow:hidden;background:#000}
+.vf img.bgphoto{width:100%;height:100%;object-fit:cover;opacity:.92}
+.vf .overlay-tat{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:170px;mix-blend-mode:multiply;opacity:.95;pointer-events:none}
+.vfbar{position:absolute;left:0;right:0;bottom:0;padding:16px 22px 34px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.shutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:none;cursor:pointer}
+.vfbar .side{width:44px;height:44px;border-radius:50%;background:rgba(15,12,22,.55);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px}
+.vftop{position:absolute;top:0;left:0;right:0;padding:18px;display:flex;justify-content:space-between;z-index:5}
+.vfbtn{width:42px;height:42px;border-radius:50%;background:rgba(15,12,22,.55);border:1.5px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vfbtn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.vftip{position:absolute;top:76px;left:0;right:0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:4;padding:0 30px}
+.pvbar{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;display:flex;gap:12px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.55) 45%)}
+.pvbar .sv{width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.pvbar .sv svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.pvbar .fit{flex:1;height:56px;border-radius:28px;background:#fff;color:#111;font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer}
+.exwrap{position:relative;margin:20px 18px 0;border-radius:20px;overflow:hidden;height:330px;touch-action:pan-y;cursor:grab}
+.eximg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.eximg.on{opacity:1}
+.exbadge{position:absolute;top:12px;right:12px;background:rgba(10,8,16,.55);border:1px solid rgba(255,255,255,.35);font-size:11px;padding:4px 12px;border-radius:999px;color:#fff}
+.spark{width:26px;height:26px;margin:26px auto 14px;display:block}
+.pbar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);margin:0 44px;overflow:hidden}
+.pbar i{display:block;height:100%;width:5%;border-radius:999px;background:#fff;transition:width .4s}
+.wcopy{text-align:center;margin-top:30px;padding:0 30px}
+.wcopy b{font-size:18px;display:block;margin-bottom:10px}
+.wcopy span{font-size:12.5px;color:#9a93ab;line-height:1.65;display:block}
+.overlay2{position:absolute;inset:0;background:rgba(8,6,13,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:0 44px}
+.dlgbox{background:#2b2640;border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:28px 22px 22px;text-align:center;width:100%}
+.dlgbox h4{font-size:18px;margin-bottom:10px}
+.dlgbox p{font-size:13px;color:#b6b0c4;line-height:1.6;margin-bottom:20px}
+.dlgbtns{display:flex;flex-direction:column;gap:11px}
+.dlgbtns .b1{border:none;background:#fff;color:#17131f;font-size:15px;font-weight:700;border-radius:999px;padding:13px;cursor:pointer}
+.dlgbtns .b2{border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font-size:15px;font-weight:600;border-radius:999px;padding:12px;cursor:pointer}
+.dl{position:absolute;left:0;right:0;bottom:0;padding:18px 0 26px;display:flex;justify-content:center;background:linear-gradient(transparent,rgba(10,8,15,.85) 40%)}
+.dlbtn{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dlbtn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div class="panel"><h3>场景</h3><div class="chips">
+<button class="chip on" data-s="ok">合成成功</button>
+<button class="chip" data-s="fail">合成失败</button>
+<button class="chip" data-s="leave">等待中离开（X）</button>
+</div><p class="hint">交互原型 · 覆盖 M00-05A：结果详情 Try On → 取景叠加 → 拍摄 → 照片预览（Save / Fit to Skin）→ 等待页（效果图轮播：3 秒渐隐渐显 + 手动滑动）→ 合成结果详情（点图看大图 / 下载）。相机画面以照片模拟，桌面端拖动模拟滑动。</p></div>
+<div class="phone" id="phone"></div>
+<script>
+const $=q=>document.querySelector(q);
+const phone=$('#phone');
+const state={scenario:'ok',page:'detail'};
+function esc(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function toast(html,ms=2200){const old=$('.toast');if(old)old.remove();const t=esc(`<div class="toast">${html}</div>`);phone.appendChild(t);setTimeout(()=>t.remove(),ms)}
+function openViewer(src){
+  const ov=esc(`<div class="zv"><div class="zvx" data-a="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><img src="${src}" draggable="false"><div class="zvhint">双击/滚轮缩放 · 放大后拖动 · 单击/任意滑动/X 关闭</div></div>`);
+  phone.appendChild(ov);
+  const img=ov.querySelector('img');
+  let vw=ov.clientWidth,vh=ov.clientHeight;
+  let z=1,ox=0,oy=0;
+  function base(){return Math.min(vw/(img.naturalWidth||1),vh/(img.naturalHeight||1))}
+  function layout(){
+    const b=base(),w=(img.naturalWidth||1)*b*z,h=(img.naturalHeight||1)*b*z;
+    img.style.width=w+'px';
+    img.style.left=((vw-w)/2+ox)+'px';
+    img.style.top=((vh-h)/2+oy)+'px';
+  }
+  function clampPan(){
+    if(z<=1){ox=0;oy=0;return}
+    const b=base(),w=(img.naturalWidth||1)*b*z,h=(img.naturalHeight||1)*b*z;
+    const mx=Math.max(0,(w-vw)/2),my=Math.max(0,(h-vh)/2);
+    ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));
+  }
+  function zoomTo(nz,cx,cy){
+    nz=Math.max(1,Math.min(4,nz));
+    const b=base(),iw=img.naturalWidth||1,ih=img.naturalHeight||1;
+    const w0=iw*b*z,h0=ih*b*z,l0=(vw-w0)/2+ox,t0=(vh-h0)/2+oy;
+    const fx=(cx-l0)/w0,fy=(cy-t0)/h0;
+    z=nz;
+    const w1=iw*b*z,h1=ih*b*z;
+    ox=(cx-fx*w1)-(vw-w1)/2;oy=(cy-fy*h1)-(vh-h1)/2;
+    if(z===1){ox=0;oy=0}
+    clampPan();layout();
+  }
+  img.onload=layout;if(img.complete)layout();
+  let pd=null,moved=false,clickTimer=null;
+  ov.addEventListener('pointerdown',e=>{if(e.target.closest('.zvx'))return;pd={x:e.clientX,y:e.clientY,ox,oy};moved=false;ov.setPointerCapture(e.pointerId)});
+  ov.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved&&z>1){ox=pd.ox+dx;oy=pd.oy+dy;clampPan();layout()}});
+  ov.addEventListener('pointerup',()=>{if(!pd)return;const wasMoved=moved,wasZ=z;pd=null;if(wasMoved){if(wasZ<=1.01)ov.remove();return}clearTimeout(clickTimer);clickTimer=setTimeout(()=>ov.remove(),260)});
+  ov.addEventListener('dblclick',e=>{if(e.target.closest('.zvx'))return;clearTimeout(clickTimer);const r=ov.getBoundingClientRect();zoomTo(z>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+  ov.addEventListener('wheel',e=>{e.preventDefault();const r=ov.getBoundingClientRect();zoomTo(z+(e.deltaY<0?0.4:-0.4),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  ov.querySelector('[data-a=x]').onclick=()=>ov.remove();
+}
+
+
+let fitTimer=null,progTimer=null,exTimer=null,prog=0;
+function clearAll(){clearTimeout(fitTimer);clearInterval(progTimer);clearInterval(exTimer)}
+function render(){
+  clearAll();
+  if(state.page==='detail')renderDetail();
+  else if(state.page==='vf')renderVF();
+  else if(state.page==='preview')renderPreview();
+  else if(state.page==='wait')renderWait();
+  else if(state.page==='fitdetail')renderFitDetail();
+}
+/* ---- simplified tattoo result detail (entry) ---- */
+function renderDetail(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" style="visibility:hidden"></div><h2>Result</h2></div>
+  <div class="dbody"><div class="imgcard" style="background:#f5f2ec"><img src="../tattoo-phoenix.jpg"></div>
+  <div class="note">纹身结果详情（简化）· 点击底部 Try On 进入试戴流程</div></div>
+  <div class="pvbar" style="background:linear-gradient(transparent,rgba(10,8,15,.9) 40%)"><div class="sv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div><button class="fit" data-a="tryon">Try On</button></div>`;
+  sc.querySelector('[data-a=tryon]').onclick=()=>{state.page='vf';render()};
+  phone.appendChild(sc);
+}
+/* ---- viewfinder ---- */
+function renderVF(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="vf"><img class="bgphoto" src="../ex-hand.jpg">
+  <img class="overlay-tat" src="../tattoo-phoenix.jpg">
+  <div class="vftop"><div class="vfbtn" data-a="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  <div style="display:flex;gap:10px"><div class="vfbtn" data-a="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg></div><div class="vfbtn" data-a="flip"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0114-3l2 2M20 15a8 8 0 01-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg></div></div></div>
+  <div class="vftip">Capture a photo to see how the tattoo looks on your skin.</div>
+  <div class="vfbar"><div class="side" data-a="gal">Gallery</div><button class="shutter" data-a="cap"></button><div class="side" data-a="flash">⚡</div></div></div>`;
+  sc.querySelector('[data-a=x]').onclick=()=>{state.page='detail';render()};
+  sc.querySelector('[data-a=cap]').onclick=()=>{state.page='preview';render()};
+  sc.querySelector('[data-a=gal]').onclick=()=>{state.page='preview';render();toast('已从相册选择照片（模拟）')};
+  sc.querySelector('[data-a=info]').onclick=()=>toast('使用说明（略）');
+  sc.querySelector('[data-a=flash]').onclick=e=>toast('闪光灯 '+(e.target.dataset.on?'off':'on'));
+  sc.querySelector('[data-a=flip]').onclick=()=>toast('切换镜头，纹身保留');
+  phone.appendChild(sc);
+}
+/* ---- photo preview ---- */
+function renderPreview(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="vf"><img class="bgphoto" src="../ex-hand.jpg">
+  <img class="overlay-tat" src="../tattoo-phoenix.jpg">
+  <div class="vftop"><div class="vfbtn" data-a="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="vfbtn" data-a="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg></div></div>
+  <div class="pvbar"><div class="sv" data-a="save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div><button class="fit" data-a="fit">✦ Fit to Skin</button></div></div>`;
+  sc.querySelector('[data-a=back]').onclick=()=>{state.page='vf';render()};
+  sc.querySelector('[data-a=save]').onclick=()=>toast('Saved');
+  sc.querySelector('[data-a=fit]').onclick=()=>{state.page='wait';render();toast('已提交 · 计入每日 2 次创建额度（模拟）',2400)};
+  phone.appendChild(sc);
+}
+/* ---- waiting page with carousel ---- */
+function renderWait(){
+  phone.innerHTML='';
+  prog=0;
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+  <div class="exwrap" id="exw"><img class="eximg on" src="../ex-hand.jpg"><img class="eximg" src="../fit-effect-rose.png"><img class="eximg" src="../ex-bird.jpg"><div class="exbadge">Example</div></div>
+  <svg class="spark" viewBox="0 0 24 24" fill="#e0504a"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+  <div class="pbar"><i style="width:5%"></i></div>
+  <div class="wcopy"><b>Placing your tattoo on your skin…</b><span>Please wait a moment, or you can view the results in Profile later.</span></div>`;
+  phone.appendChild(sc);
+  // carousel
+  const w=sc.querySelector('#exw'),imgs=[...w.querySelectorAll('.eximg')];
+  let cur=0;
+  function show(n){cur=(n+imgs.length)%imgs.length;imgs.forEach((im,i)=>im.classList.toggle('on',i===cur))}
+  function auto(){clearInterval(exTimer);exTimer=setInterval(()=>show(cur+1),3000)}
+  auto();
+  let sx=null,dx=0;
+  w.addEventListener('pointerdown',e=>{sx=e.clientX;dx=0;clearInterval(exTimer);w.setPointerCapture(e.pointerId)});
+  w.addEventListener('pointermove',e=>{if(sx===null)return;dx=e.clientX-sx;imgs[cur].style.transform=`translateX(${dx}px)`});
+  function end(e){if(sx===null)return;const d=(e&&typeof e.clientX==='number')?e.clientX-sx:dx;sx=null;imgs[cur].style.transform='';if(Math.abs(d)>50)show(cur+(d<0?1:-1));auto()}
+  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+  // progress
+  progTimer=setInterval(()=>{prog=Math.min(95,prog+Math.random()*5);const bar=sc.querySelector('.pbar i');if(bar)bar.style.width=prog+'%'},350);
+  fitTimer=setTimeout(()=>{
+    clearInterval(progTimer);
+    if(state.page!=='wait')return;
+    if(state.scenario==='fail')showFail();
+    else{state.page='fitdetail';render()}
+  },6500);
+  sc.querySelector('[data-a=x]').onclick=()=>{
+    clearAll();
+    if(state.scenario==='leave')toast('任务在后台继续 · 结果在 Profile 查看（本版无横栏通知）',2800);
+    state.page='detail';render();
+  };
+}
+function showFail(){
+  const ov=esc(`<div class="overlay2"><div class="dlgbox">
+    <h4>Couldn’t fit your tattoo</h4>
+    <p>Retry uses the same photo and tattoo.<br>Cancel returns to the photo preview.</p>
+    <div class="dlgbtns"><button class="b1" data-a="rt">Retry</button><button class="b2" data-a="cc">Cancel</button></div>
+  </div></div>`);
+  ov.querySelector('[data-a=rt]').onclick=()=>{ov.remove();state.scenario='ok';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.s==='ok'));renderWait()};
+  ov.querySelector('[data-a=cc]').onclick=()=>{ov.remove();state.page='preview';render();toast('已回到拍照预览 · 照片和纹身保留（Profile 留有失败记录）',2600)};
+  phone.appendChild(ov);
+}
+/* ---- composite result detail ---- */
+function renderFitDetail(){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen"></div>`);
+  sc.innerHTML=`<div class="dhead"><div class="back" data-a="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><h2>Result</h2></div>
+  <div class="dbody"><div class="imgcard" id="ic"><img src="../fit-effect-rose.png" style="cursor:zoom-in" id="fimg"></div>
+  <div class="note">合成结果详情 · 仅一个下载按钮；点击图片查看大图</div></div>
+  <div class="dl"><div class="dlbtn" data-a="dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></div></div>`;
+  sc.querySelector('[data-a=back]').onclick=()=>{state.page='detail';render()};
+  sc.querySelector('#fimg').onclick=()=>openViewer('../fit-effect-rose.png');
+  sc.querySelector('[data-a=dl]').onclick=()=>toast('Saved');
+  phone.appendChild(sc);
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+  state.scenario=c.dataset.s;state.page='detail';render();
+});
+render();
+</script></body></html>

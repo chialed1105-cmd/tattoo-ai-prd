@@ -1,0 +1,38 @@
+﻿term,language,category,match_mode
+ass,en,profanity,word
+asshole,en,profanity,word
+bastard,en,profanity,word
+bitch,en,profanity,word
+bullshit,en,profanity,word
+cunt,en,profanity,word
+dick,en,profanity,word
+fuck,en,profanity,word
+fucking,en,profanity,word
+motherfucker,en,profanity,word
+motherfucking,en,profanity,word
+shit,en,profanity,word
+shitty,en,profanity,word
+slut,en,profanity,word
+whore,en,profanity,word
+porn,en,explicit_sexual,word
+pornography,en,explicit_sexual,word
+pornographic,en,explicit_sexual,word
+hentai,en,explicit_sexual,word
+blowjob,en,explicit_sexual,word
+handjob,en,explicit_sexual,word
+cumshot,en,explicit_sexual,word
+bukkake,en,explicit_sexual,word
+gangbang,en,explicit_sexual,word
+masturbation,en,explicit_sexual,word
+masturbate,en,explicit_sexual,word
+orgasm,en,explicit_sexual,word
+ejaculation,en,explicit_sexual,word
+sexual intercourse,en,explicit_sexual,phrase
+anal sex,en,explicit_sexual,phrase
+oral sex,en,explicit_sexual,phrase
+nude child,en,sexual_minors,phrase
+child porn,en,sexual_minors,phrase
+child pornography,en,sexual_minors,phrase
+dismembered corpse,en,graphic_violence,phrase
+severed head,en,graphic_violence,phrase
+exposed intestines,en,graphic_violence,phrase

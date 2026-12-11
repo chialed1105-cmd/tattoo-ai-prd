@@ -1,0 +1,235 @@
+{
+  "product": "Tattoo AI",
+  "scope": "MVP 客户端提示词检查基础词库；仅检测英文，不对中文或其他语言做词库匹配。",
+  "normalization": [
+    "NFKC",
+    "lowercase",
+    "remove_zero_width_for_matching_only",
+    "collapse_whitespace_for_matching_only"
+  ],
+  "matching": "仅英文整词/短语边界；仅词库条目拦截，不将 ass 作为任意英文子串匹配。",
+  "terms": [
+    {
+      "term": "ass",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "asshole",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "bastard",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "bitch",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "bullshit",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "cunt",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "dick",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "fuck",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "fucking",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "motherfucker",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "motherfucking",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "shit",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "shitty",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "slut",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "whore",
+      "language": "en",
+      "category": "profanity",
+      "match_mode": "word"
+    },
+    {
+      "term": "porn",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "pornography",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "pornographic",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "hentai",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "blowjob",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "handjob",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "cumshot",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "bukkake",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "gangbang",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "masturbation",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "masturbate",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "orgasm",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "ejaculation",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "word"
+    },
+    {
+      "term": "sexual intercourse",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "anal sex",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "oral sex",
+      "language": "en",
+      "category": "explicit_sexual",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "nude child",
+      "language": "en",
+      "category": "sexual_minors",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "child porn",
+      "language": "en",
+      "category": "sexual_minors",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "child pornography",
+      "language": "en",
+      "category": "sexual_minors",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "dismembered corpse",
+      "language": "en",
+      "category": "graphic_violence",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "severed head",
+      "language": "en",
+      "category": "graphic_violence",
+      "match_mode": "phrase"
+    },
+    {
+      "term": "exposed intestines",
+      "language": "en",
+      "category": "graphic_violence",
+      "match_mode": "phrase"
+    }
+  ]
+}

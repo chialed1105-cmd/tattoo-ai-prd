@@ -1,0 +1,146 @@
+[
+  {
+    "id": "getInspiredAngel",
+    "content": "Faceless hooded angel of death in full ornate medieval plate armor, symmetrical wings, resting hands on a large sword pommel, wash shading, intricate dot work textures, traditional illustration, clean outlines",
+    "language": "en",
+    "sort": 1
+  },
+  {
+    "id": "getInspiredCobra",
+    "content": "Aggressive king cobra, open mouth showing fangs, forked tongue, bold outlines, high contrast, woodcut shading style, intricate scales, sharp illustrative aesthetic",
+    "language": "en",
+    "sort": 2
+  },
+  {
+    "id": "getInspiredCompass",
+    "content": "Clean compass with 4 main directions, fine lines, slight geometric detail",
+    "language": "en",
+    "sort": 3
+  },
+  {
+    "id": "getInspiredDali",
+    "content": "Surrealism tattoo of a melting clock, Salvador Dali inspired, vibrant colors.",
+    "language": "en",
+    "sort": 4
+  },
+  {
+    "id": "getInspiredDragonPhoenix",
+    "content": "A dramatic battle scene between a dragon and a phoenix, with swirling fire and smoke creating an intense yet harmonious composition.",
+    "language": "en",
+    "sort": 5
+  },
+  {
+    "id": "getInspiredDragonfly",
+    "content": "Dragonfly, top-down symmetrical view, detailed stippling and dot work texture, intricate wing venation",
+    "language": "en",
+    "sort": 6
+  },
+  {
+    "id": "getInspiredECGHeart",
+    "content": "A delicate heartbeat line (ECG) that subtly transforms into the word ‘love’ or a tiny heart at the end.",
+    "language": "en",
+    "sort": 7
+  },
+  {
+    "id": "getInspiredEagle",
+    "content": "Flying eagle, geometric sketch style, detailed line work, cross-hatching shading, splatter abstract elements",
+    "language": "en",
+    "sort": 8
+  },
+  {
+    "id": "getInspiredFlowers",
+    "content": "Small cluster of flowers, soft linework, balanced composition\n",
+    "language": "en",
+    "sort": 9
+  },
+  {
+    "id": "getInspiredHourglass",
+    "content": "Conceptual tattoo art, tree of life, surreal hourglass design, twisting branches form the frame, gnarled roots at the base, detailed central tree inside, intricate fine line work, polished pencil sketch aesthetic",
+    "language": "en",
+    "sort": 10
+  },
+  {
+    "id": "getInspiredHummingbird",
+    "content": "A small hummingbird hovering near a flower, detailed with ultra-thin lines to capture its lightness and movement.",
+    "language": "en",
+    "sort": 11
+  },
+  {
+    "id": "getInspiredKoi",
+    "content": "A mystical koi fish swimming upstream, detailed with vibrant orange and black scales, with dynamic water splashes and lotus flowers around it.",
+    "language": "en",
+    "sort": 12
+  },
+  {
+    "id": "getInspiredLion",
+    "content": "A snarling black panther in a mid-leap pose, claws extended and sharp teeth bared, with deep black shading and fiery red eyes.",
+    "language": "en",
+    "sort": 13
+  },
+  {
+    "id": "getInspiredLotus",
+    "content": "A highly detailed lotus flower whose petals are intricately designed, symbolizing purity and spiritual growth, with a mystical aura enhancing the composition.",
+    "language": "en",
+    "sort": 14
+  },
+  {
+    "id": "getInspiredMandala",
+    "content": "A highly detailed geometrical mandala with symmetrical patterns, sharp lines, and intricate shading.",
+    "language": "en",
+    "sort": 15
+  },
+  {
+    "id": "getInspiredMaori",
+    "content": "A Maori design incorporating elements like ocean waves and spirals, bold black lines, cultural patterns.",
+    "language": "en",
+    "sort": 16
+  },
+  {
+    "id": "getInspiredMasks",
+    "content": "Comedy and tragedy masks, stylized sad clown and happy jester, ornate makeup, deep dotwork and stippling shading, precise ink outlines, elegant curves, sparkle accents, theatrical aesthetic",
+    "language": "en",
+    "sort": 17
+  },
+  {
+    "id": "getInspiredMountain",
+    "content": "A mountain landscape with layers of hills fading into the distance",
+    "language": "en",
+    "sort": 18
+  },
+  {
+    "id": "getInspiredSamurai",
+    "content": "Samurai figure with bold ink brush strokes and motion splashes",
+    "language": "en",
+    "sort": 19
+  },
+  {
+    "id": "getInspiredSkull",
+    "content": "A skull with a third eye, surrounded by radiating lines and bold black shading, symbolizing wisdom and mortality.",
+    "language": "en",
+    "sort": 20
+  },
+  {
+    "id": "getInspiredTiger",
+    "content": "Hyper-focused tiger eyes with intense gaze, high contrast shading",
+    "language": "en",
+    "sort": 21
+  },
+  {
+    "id": "getInspiredUnicorn",
+    "content": "Tattoo design, majestic heraldic unicorn, bold outlines, flowing mane and tail, cloven hooves, spiral horn, surrounded by minimalist four-pointed stars, intricate line shading, medieval fantasy aesthetic",
+    "language": "en",
+    "sort": 22
+  },
+  {
+    "id": "getInspiredWings",
+    "content": "Large detailed angel wings, symmetrical and bold",
+    "language": "en",
+    "sort": 23
+  },
+  {
+    "id": "getInspiredWolf",
+    "content": "A wolf howling under a full moon, with intricate fur texture, glowing eyes, and misty breath in the cold air.",
+    "language": "en",
+    "sort": 24
+  }
+]

@@ -1,0 +1,435 @@
+APK SHA-256: 220e082388af408624ef595ae57761a7e40ca63430a9587b3e531fe70357d04b
+
+### ai.tattoo.ink.generator.ui.screen.dashboard.StabilityViewModel.java
+
+2879:     public final String resolveCreateStylePresetForTextToImage(String repeatStyleId) {
+2880:         if (repeatStyleId == null) {
+2881:             repeatStyleId = this.selectedCreateStyle.getId();
+2882:         }
+2883:         if (!Intrinsics.b(repeatStyleId, "random")) {
+2884:             return repeatStyleId;
+2885:         }
+2886:         StyleCategoryResponse styleCategoryResponse = (StyleCategoryResponse) CollectionsKt.firstOrNull(this.styleCatalogRepository.f);
+2887:         ArrayList styles = styleCategoryResponse != null ? styleCategoryResponse.getStyles() : null;
+2888:         if (styles == null || styles.isEmpty()) {
+2889:             return "";
+2890:         }
+2891:         ge.d dVar = ge.e.a;
+2892:         int size = styles.size();
+2893:         dVar.getClass();
+2894:         return ((StyleResponse) styles.get(ge.e.b.k(size))).getId();
+2895:     }
+
+### ai.tattoo.ink.generator.ui.screen.dashboard.e.java
+
+152:             java.lang.String r2 = r5.resolveCreateStylePresetForTextToImage(r2)
+153:             int r7 = r2.length()
+154:             if (r7 <= 0) goto L95
+155:             r20 = r2
+156:             goto L97
+157:         L95:
+158:             r20 = 0
+159:         L97:
+160:             androidx.compose.runtime.Y r7 = r5.getGeneratedCreateStyleId()
+161:             r7.setValue(r2)
+162:             ai.tattoo.ink.generator.model.response.BodyPartsResponse r7 = r5.getSelectedCreateBodyPart()
+163:             java.lang.String r7 = r7.getId()
+164:             int r9 = r7.length()
+165:             if (r9 <= 0) goto Ld4
+166:             java.lang.String r9 = "onPaper"
+167:             boolean r9 = r7.equals(r9)
+168:             if (r9 != 0) goto Ld4
+169:             java.lang.String r9 = r5.getGenderRatio()
+170:             java.lang.String r10 = r5.getGenderRatio()
+171:             java.lang.String r11 = "neutral"
+172:             boolean r10 = kotlin.jvm.internal.Intrinsics.b(r10, r11)
+173:             if (r10 == 0) goto Lcc
+174:             ai.tattoo.ink.generator.model.response.BodyPartsResponse r9 = r5.getSelectedCreateBodyPart()
+175:             java.lang.String r9 = r9.getImageNeutral()
+176:         Lcc:
+177:             ai.tattoo.ink.generator.model.request.BodyPartPreset r10 = new ai.tattoo.ink.generator.model.request.BodyPartPreset
+178:             r10.<init>(r7, r9)
+179:             r21 = r10
+180:             goto Ld6
+181:         Ld4:
+182:             r21 = 0
+183:         Ld6:
+184:             long r9 = android.os.SystemClock.elapsedRealtime()
+185:             java.util.ArrayList r7 = new java.util.ArrayList
+186:             r7.<init>()
+187:             l.C r22 = ai.tattoo.ink.generator.ui.screen.dashboard.StabilityViewModel.access$getStabilityApiRepository$p(r5)
+188:             java.lang.String r19 = r5.getImageRatio()
+189:             r0.r = r2
+190:             r0.s = r7
+191:             r0.z = r9
+192:             r0.C = r3
+193:             r22.getClass()
+194:             ue.e r3 = me.P.a
+195:             ue.d r3 = ue.d.b
+196:             l.n r16 = new l.n
+197:             int r11 = r0.H
+198:             l.W0 r12 = r0.I
+199:             java.lang.String r13 = r0.G
+200:             r24 = 0
+201:             r18 = r11
+202:             r23 = r12
+203:             r17 = r13
+204:             r16.<init>(r17, r18, r19, r20, r21, r22, r23, r24)
+
+### l.n.java
+
+45: 
+46:     /* JADX INFO: Thrown type has an unknown type hierarchy: kotlin.NoWhenBranchMatchedException */
+47:     public final Object invokeSuspend(Object obj) throws NoWhenBranchMatchedException {
+48:         a aVar = a.a;
+49:         e.G(obj);
+50:         CreateImageRequest createImageRequest = new CreateImageRequest(new PromptData(this.r, this.s, this.t, this.u, this.v));
+51:         C c = this.w;
+52:         d dVarS = c.a.s(createImageRequest);
+53:         int iOrdinal = this.x.ordinal();
+54:         if (iOrdinal == 0) {
+55:             d dVar = c.b;
+
+### i.a.java
+
+110:     @o("/v2/pet-to-tattoo-with-style")
+111:     d<BaseResponse<GenerationTaskResponse>> p(@Se.a RequestBody requestBody);
+112: 
+113:     @o("/v2/debug/parapet-quota")
+114:     d<BaseResponse<ParapetDebugQuotaResponse>> q(@Se.a ParapetDebugQuotaRequest parapetDebugQuotaRequest);
+115: 
+116:     @o("/v2/image-to-tattoos-with-style")
+117:     d<BaseResponse<GenerationTaskResponse>> r(@Se.a RequestBody requestBody);
+118: 
+119:     @o("/v2/generate-tattoos")
+120:     d<BaseResponse<CreateApiResponse>> s(@Se.a CreateImageRequest createImageRequest);
+121: 
+122:     @o("/v2/portrait-to-tattoo-with-style-async")
+123:     d<BaseResponse<GenerationTaskResponse>> t(@Se.a RequestBody requestBody);
+124: 
+125:     @o("/v2/erase-tattoo")
+126:     d<BaseResponse<EditTattooApiResponse>> u(@Se.a RequestBody requestBody);
+127: 
+128:     @o("/v2/image-to-tattoo-with-style")
+129:     d<BaseResponse<StyleApiResponse>> v(@Se.a RequestBody requestBody);
+130: 
+
+### l.H.java
+
+1258:             if (r15 != 0) goto L5fe
+1259:             java.lang.String r15 = r2.f
+1260:             r17 = r7
+1261:             java.lang.String r7 = "path"
+1262:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r3, r7)
+1263:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r4, r12)
+1264:             java.lang.String r7 = "placementId"
+1265:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r6, r7)
+1266:             java.lang.String r7 = "aspectRatio"
+1267:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r15, r7)
+1268:             java.lang.String r7 = r2.g
+1269:             r18 = r8
+1270:             java.lang.String r8 = "genderRatio"
+1271:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r7, r8)
+1272:             java.util.List r8 = r2.h
+1273:             r19 = r12
+1274:             java.lang.String r12 = "bodyPartCategories"
+1275:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r8, r12)
+1276:             okhttp3.MultipartBody$Builder r12 = new okhttp3.MultipartBody$Builder
+1277:             r33 = r8
+1278:             r8 = 0
+1279:             r12.<init>(r8)
+1280:             okhttp3.MediaType r8 = okhttp3.MultipartBody.i
+1281:             r12.d(r8)
+1282:             org.json.JSONObject r8 = new org.json.JSONObject
+1283:             r8.<init>()
+1284:             r20 = r5
+1285:             java.lang.String r5 = "style_preset"
+1286:             r8.put(r5, r4)
+1287:             java.lang.String r5 = "aspect_ratio"
+1288:             r8.put(r5, r15)
+1289:             int r5 = r6.length()
+1290:             if (r5 != 0) goto L25b
+1291:             goto L261
+1292:         L25b:
+1293:             boolean r5 = r6.equals(r11)
+1294:             if (r5 == 0) goto L263
+1295:         L261:
+1296:             r15 = 0
+1297:             goto L2c0
+1298:         L263:
+1299:             java.util.Iterator r5 = r33.iterator()
+1300:         L267:
+1301:             boolean r15 = r5.hasNext()
+1302:             if (r15 == 0) goto L2a7
+1303:             java.lang.Object r15 = r5.next()
+1304:             ai.tattoo.ink.generator.model.response.BodyPartsCategoryResponse r15 = (ai.tattoo.ink.generator.model.response.BodyPartsCategoryResponse) r15
+1305:             java.util.ArrayList r15 = r15.getBodyParts()
+1306:             java.util.Iterator r15 = r15.iterator()
+1307:         L27b:
+1308:             boolean r21 = r15.hasNext()
+1309:             if (r21 == 0) goto L299
+1310:             java.lang.Object r21 = r15.next()
+1311:             r22 = r21
+1312:             ai.tattoo.ink.generator.model.response.BodyPartsResponse r22 = (ai.tattoo.ink.generator.model.response.BodyPartsResponse) r22
+1313:             r33 = r5
+1314:             java.lang.String r5 = r22.getId()
+1315:             boolean r5 = kotlin.jvm.internal.Intrinsics.b(r5, r6)
+1316:             if (r5 == 0) goto L296
+1317:             goto L29d
+1318:         L296:
+1319:             r5 = r33
+1320:             goto L27b
+1321:         L299:
+1322:             r33 = r5
+1323:             r21 = 0
+1324:         L29d:
+1325:             r5 = r21
+1326:             ai.tattoo.ink.generator.model.response.BodyPartsResponse r5 = (ai.tattoo.ink.generator.model.response.BodyPartsResponse) r5
+1327:             if (r5 == 0) goto L2a4
+1328:             goto L2a8
+1329:         L2a4:
+1330:             r5 = r33
+1331:             goto L267
+1332:         L2a7:
+1333:             r5 = 0
+1334:         L2a8:
+1335:             if (r5 != 0) goto L2ab
+1336:             goto L261
+1337:         L2ab:
+1338:             java.lang.String r15 = "neutral"
+1339:             boolean r15 = kotlin.jvm.internal.Intrinsics.b(r7, r15)
+1340:             if (r15 == 0) goto L2b7
+1341:             java.lang.String r7 = r5.getImageNeutral()
+1342:         L2b7:
+1343:             ai.tattoo.ink.generator.model.request.BodyPartPreset r15 = new ai.tattoo.ink.generator.model.request.BodyPartPreset
+1344:             java.lang.String r5 = r5.getId()
+1345:             r15.<init>(r5, r7)
+1346:         L2c0:
+1347:             if (r15 == 0) goto L2e0
+1348:             org.json.JSONObject r5 = new org.json.JSONObject
+1349:             r5.<init>()
+1350:             java.lang.String r7 = "id"
+1351:             r33 = r15
+1352:             java.lang.String r15 = r33.getId()
+1353:             r5.put(r7, r15)
+1354:             java.lang.String r7 = "preference"
+1355:             java.lang.String r15 = r33.getPreference()
+1356:             r5.put(r7, r15)
+1357:             java.lang.String r7 = "body_part_preset"
+1358:             r8.put(r7, r5)
+1359:         L2e0:
+1360:             java.lang.String r5 = r8.toString()
+1361:             kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(r5, r14)
+1362:             java.lang.String r7 = "prompt"
+1363:             r12.a(r7, r5)
+
+### l.S0.java
+
+44:         e.G(obj);
+45:         this.r = 1;
+46:         V0 v0 = this.s;
+47:         v0.getClass();
+48:         m mVar = new m(1, f.b(this));
+49:         mVar.t();
+50:         v0.a.c("stylesCatalog", new G6.c(mVar, new ArrayList()), new U(mVar, 5), new h0.i(mVar, 9), S.i);
+51:         Object objR = mVar.r();
+
+### l.T0.java
+
+44:         e.G(obj);
+45:         this.r = 1;
+46:         V0 v0 = this.s;
+47:         v0.getClass();
+48:         m mVar = new m(1, f.b(this));
+49:         mVar.t();
+50:         v0.a.c("styles", new Q0(mVar, new ArrayList()), new U(mVar, 6), new h0.i(mVar, 10), S.j);
+51:         Object objR = mVar.r();
+
+### ai.tattoo.ink.generator.model.request.PromptData.java
+
+10: public final /* data */ class PromptData {
+11:     public static final int $stable = 0;
+12: 
+13:     @c("aspect_ratio")
+14:     private final String aspect_ratio;
+15: 
+16:     @c("body_part_preset")
+17:     private final BodyPartPreset body_part_preset;
+18: 
+19:     @c("count")
+20:     private final int count;
+21: 
+22:     @c("style_preset")
+23:     private final String style_preset;
+24: 
+25:     @c("text_prompt")
+26:     private final String text_prompt;
+27: 
+28:     public PromptData(String str, int i, String str2, String str3, BodyPartPreset bodyPartPreset) {
+29:         Intrinsics.checkNotNullParameter(str, "text_prompt");
+30:         Intrinsics.checkNotNullParameter(str2, "aspect_ratio");
+31:         this.text_prompt = str;
+32:         this.count = i;
+33:         this.aspect_ratio = str2;
+34:         this.style_preset = str3;
+35:         this.body_part_preset = bodyPartPreset;
+36:     }
+37: 
+38:     public static /* synthetic */ PromptData copy$default(PromptData promptData, String str, int i, String str2, String str3, BodyPartPreset bodyPartPreset, int i2, Object obj) {
+39:         if ((i2 & 1) != 0) {
+40:             str = promptData.text_prompt;
+41:         }
+
+### l.H.java
+1205:             goto L5fd
+1206:         L1a4:
+1207:             java.lang.String r3 = r2.c
+1208:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r3, r12)
+1209:             java.util.ArrayList r6 = r2.d
+1210:             java.lang.String r9 = "poolForRandom"
+1211:             kotlin.jvm.internal.Intrinsics.checkNotNullParameter(r6, r9)
+1212:             java.lang.String r9 = "random"
+1213:             boolean r10 = kotlin.jvm.internal.Intrinsics.b(r3, r9)
+1214:             if (r10 != 0) goto L1c1
+1215:             boolean r6 = kotlin.text.StringsKt.M(r3)
+1216:             if (r6 != 0) goto L1bf
+1217:             goto L1ef
+1218:         L1bf:
+1219:             r3 = 0
+1220:             goto L1ef
+1221:         L1c1:
+1222:             java.util.ArrayList r3 = new java.util.ArrayList
+1223:             r3.<init>()
+1224:             java.util.Iterator r6 = r6.iterator()
+1225:         L1ca:
+1226:             boolean r10 = r6.hasNext()
+1227:             if (r10 == 0) goto L1e7
+1228:             java.lang.Object r10 = r6.next()
+1229:             r15 = r10
+1230:             java.lang.String r15 = (java.lang.String) r15
+1231:             boolean r17 = kotlin.text.StringsKt.M(r15)
+1232:             if (r17 != 0) goto L1ca
+1233:             boolean r15 = r15.equals(r9)
+1234:             if (r15 != 0) goto L1ca
+1235:             r3.add(r10)
+1236:             goto L1ca
+1237:         L1e7:
+1238:             ge.d r6 = ge.e.a
+1239:             java.lang.Object r3 = kotlin.collections.CollectionsKt.i0(r3, r6)
+1240:             java.lang.String r3 = (java.lang.String) r3
+1241:         L1ef:
+1242:             if (r3 != 0) goto L1f2
+1243:             goto L1a0
+1244:         L1f2:
+
+### l.U0.java
+128:         Intrinsics.checkNotNullParameter(list2, "styleList");
+129:         Intrinsics.checkNotNullParameter(list, "styleCategoryList");
+130:         if (list.size() <= 1) {
+131:             iC = I.a;
+132:         } else {
+133:             ArrayList arrayList = new ArrayList();
+134:             arrayList.add(new StyleResponse("random", 1, "aipetStyleRandom", true, 1, "", "", (String) null, 0.5d, "random", "Free", UsageType.Free, 128, (DefaultConstructorMarker) null));
+135:             for (String str2 : ((StyleCategoryResponse) list.get(1)).getElements()) {
+136:                 Iterator it = list2.iterator();
+137:                 do {
+138:                     if (!it.hasNext()) {
+139:                         next = null;
+140:                         break;
+141:                     }
+142:                     next = it.next();
+143:                 } while (!Intrinsics.b(((StyleResponse) next).getId(), str2));
+144:                 StyleResponse styleResponse = (StyleResponse) next;
+145:                 if (styleResponse != null) {
+146:                     arrayList.add(styleResponse);
+147:                 }
+148:             }
+149:             iC = y.c(StyleCategoryResponse.copy$default((StyleCategoryResponse) list.get(1), (String) null, (String) null, 0, false, (List) null, arrayList, 31, (Object) null));
+150:         }
+151:         this.v.f = iC;
+152:         if (!iC.isEmpty()) {
+153:             dVar = new d(iC);
+
+
+GENDER COVER RENDERING — S.p.e
+            float r2 = D0.b.U
+            s2.r r0 = androidx.compose.foundation.layout.d.r(r0, r2)
+        L1bd:
+            int r2 = r11.hashCode()
+            r3 = -1278174388(0xffffffffb3d09b4c, float:-9.714003E-8)
+            r48 = r4
+            java.lang.String r4 = "female"
+            if (r2 == r3) goto L218
+            r3 = 3343885(0x33060d, float:4.685781E-39)
+            r50 = r7
+            java.lang.String r7 = "male"
+            if (r2 == r3) goto L20d
+            r3 = 1844321735(0x6dee1dc7, float:9.211679E27)
+            if (r2 == r3) goto L1d9
+            goto L220
+        L1d9:
+            java.lang.String r2 = "neutral"
+            boolean r2 = r11.equals(r2)
+            if (r2 != 0) goto L1e2
+            goto L220
+        L1e2:
+            java.lang.String r2 = r41.getImageNeutral()
+            java.util.Locale r3 = java.util.Locale.ROOT
+            java.lang.String r2 = r2.toLowerCase(r3)
+            java.lang.String r3 = "toLowerCase(...)"
+            kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(r2, r3)
+            boolean r3 = kotlin.jvm.internal.Intrinsics.b(r2, r7)
+            if (r3 == 0) goto L1fd
+            java.lang.String r2 = r41.getImageMale()
+        L1fb:
+            r3 = r2
+            goto L22a
+        L1fd:
+            boolean r2 = kotlin.jvm.internal.Intrinsics.b(r2, r4)
+            if (r2 == 0) goto L208
+            java.lang.String r2 = r41.getImageFemale()
+            goto L1fb
+        L208:
+            java.lang.String r2 = r41.getImageFemale()
+            goto L1fb
+        L20d:
+            boolean r2 = r11.equals(r7)
+            if (r2 == 0) goto L220
+            java.lang.String r2 = r41.getImageMale()
+            goto L1fb
+        L218:
+            r50 = r7
+            boolean r2 = r11.equals(r4)
+            if (r2 != 0) goto L225
+        L220:
+            java.lang.String r2 = r41.getImageFemale()
+            goto L1fb
+        L225:
+            java.lang.String r2 = r41.getImageFemale()
+            goto L1fb
+        L22a:
+            java.lang.String r2 = r41.getId()
+            java.lang.String r4 = "onPaper"
+            boolean r2 = kotlin.jvm.internal.Intrinsics.b(r2, r4)
+            if (r2 == 0) goto L246
+            if (r49 == 0) goto L23d
+            int r2 = r49.intValue()
+            goto L240
+        L23d:
+            r2 = 2131231240(0x7f080208, float:1.8078555E38)
+        L240:
+            java.lang.Integer r2 = java.lang.Integer.valueOf(r2)
+            r4 = r2
+            goto L247
+        L246:
+STYLE COVER — S.p.o
+                                    kotlin.reflect.jvm.internal.impl.serialization.deserialization.a.t(i20, pVar, i20, hVar);
+                                }
+                                androidx.compose.runtime.b.D(pVar, rVarC2, hVar4);
+                                if (num2 == null || styleResponse.getImage().length() != 0) {
+                                    z6 = true;
+                                    i21 = 6;
+                                    pVar.Y(1034756756);
+                                    x(styleResponse.getImage(), num2, z2, i18, pVar, (i5 & 896) | ((i5 >> 18) & 7168));
+                                    i22 = i18;
+                                    pVar = pVar;
