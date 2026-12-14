@@ -68,6 +68,8 @@ textarea.err{border-color:#e0504a;box-shadow:0 0 0 1px rgba(224,80,74,.35)}
 .gcell{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#f5f2ec;cursor:pointer;position:relative;border:2.5px solid transparent}
 .gcell.on{border-color:#fff}
 .gcell img{width:100%;height:100%;object-fit:cover}
+.gcell.skel{background:linear-gradient(100deg,#252130 30%,#332d44 50%,#252130 70%);cursor:default;animation:skpulse 1.1s ease-in-out infinite}
+@keyframes skpulse{50%{opacity:.55}}
 .gcell span{position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;line-height:1.25}
 .optrow{display:flex;align-items:center;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:9px;cursor:pointer;font-size:14px}
 .optrow.on{outline:2px solid #fff}
@@ -183,6 +185,7 @@ textarea.err{border-color:#e0504a;box-shadow:0 0 0 1px rgba(224,80,74,.35)}
 <button class="chip" data-s="profileerror">Profile 加载失败</button>
 <button class="chip" data-s="profilerefresh">刷新失败保留列表</button>
 <button class="chip" data-s="reportfail">举报失败一次</button>
+<button class="chip" data-s="pickerfail">选择弹窗加载失败</button>
 <button class="chip" data-s="reset">重置额度(2次)</button>
 <button class="chip" data-s="resetdemo">重置全部演示</button>
 </div><p class="hint">1.0.0 全局交互原型 · 覆盖启动、Create（敏感词 / 清空 / 灵感循环 / 1000 字 / AI Photo 权限与裁剪 / 部位风格 / Advanced）、生成任务（三类安全拦截、网络恢复、额度、单任务）、结果详情（大图、编辑提示词、Tattoo Advice 三态、举报、保存异常）、Try On 权限与贴合、Fit 完整链路、Profile 骨架 / 空态 / 缩略图失败 / 删除及设置。手机框内均为英文 UI；图片使用需求文档本地素材。生成或 AI 贴合每次提交各占用 1 次每日额度（共 2 次；生成安全拦截释放，贴合返还规则待确认）。</p></div>
@@ -1021,7 +1024,6 @@ function openFitSource(){
 function openFitPicker(){
   closeOverlays();
   const dim=esc('<div class="dim"></div>');
-  const creations=S.works.filter(w=>w.type==='gen'&&w.status==='done');
   const tab=S.fitPickerTab||'created';
   const ups=S.fitUploads;
   const editing=S.fitPickerEdit&&tab==='upload';
@@ -1035,31 +1037,54 @@ function openFitPicker(){
   const ed=sh.querySelector('[data-a=edit]');
   if(ed)ed.onclick=()=>{S.fitPickerEdit=!S.fitPickerEdit;openFitPicker()};
   const pick=(img,src)=>{S.fitTattoo=img;S.fitTattooSrc=src;S.fitPickerEdit=false;closeOverlays();render();toast('Tattoo design selected',1500)};
-  if(tab==='upload'){
+  function fillUploadEntry(){
     const up=esc(`<div class="gcell" style="background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfcad9;font-size:11px;gap:4px"><b style="font-size:26px;font-weight:300">＋</b>Upload</div>`);
     up.onclick=()=>{closeOverlays();openFitTattooSource()};
     pg.appendChild(up);
-    ups.forEach((u,idx)=>{
-      const cell=esc(`<div class="gcell" style="position:relative"><img src="${u.img}" style="filter:hue-rotate(${u.hue||0}deg)">${editing?'<div class="cdel">✕</div>':''}</div>`);
-      if(editing){
-        cell.querySelector('.cdel').onclick=ev=>{ev.stopPropagation();S.fitUploads.splice(idx,1);if(S.fitTattoo===u.img&&S.fitTattooSrc==='Uploaded'){S.fitTattoo=null;S.fitTattooSrc=''}openFitPicker();render();toast('Upload deleted',1400)};
-        cell.onclick=()=>toast('Tap Done to finish editing',1500);
-      }else{
-        cell.onclick=()=>pick(u.img,'Uploaded');
-      }
-      pg.appendChild(cell);
-    });
-    if(!ups.length)pe.innerHTML='No uploads yet — upload a design or pick one from Created.';
-  }else{
-    creations.forEach(wk=>{
-      const cell=esc(`<div class="gcell"><img src="${wk.img}" style="filter:hue-rotate(${wk.hue||0}deg)"></div>`);
-      cell.onclick=()=>pick(wk.img,'From your creations');
-      pg.appendChild(cell);
-    });
-    if(!creations.length)pe.innerHTML='No creations yet — upload a design or create one first.';
+  }
+  function populate(){
+    if(!sh.isConnected)return;
+    pg.innerHTML='';pe.innerHTML='';
+    const creations=S.works.filter(w=>w.type==='gen'&&w.status==='done');
+    const failKey='pkf_'+tab;
+    if(tab==='upload')fillUploadEntry();
+    if(S.scenario==='pickerfail'&&!S[failKey]){
+      pe.innerHTML=`<div style="padding:30px 0 8px"><div style="font-size:34px;opacity:.45;margin-bottom:12px">⚠️</div>Couldn't load your ${tab==='upload'?'uploads':'creations'}.<br>Check your connection and try again.<br><span style="display:inline-block;margin-top:14px;background:#fff;color:#14121a;font-size:13px;font-weight:700;padding:11px 40px;border-radius:99px;cursor:pointer" data-a="retry">Retry</span></div>`;
+      pe.querySelector('[data-a=retry]').onclick=()=>{S[failKey]=true;skeleton()};
+      return;
+    }
+    if(tab==='upload'){
+      ups.forEach((u,idx)=>{
+        const cell=esc(`<div class="gcell" style="position:relative"><img src="${u.img}" style="filter:hue-rotate(${u.hue||0}deg)">${editing?'<div class="cdel">✕</div>':''}</div>`);
+        if(editing){
+          cell.querySelector('.cdel').onclick=ev=>{ev.stopPropagation();S.fitUploads.splice(idx,1);if(S.fitTattoo===u.img&&S.fitTattooSrc==='Uploaded'){S.fitTattoo=null;S.fitTattooSrc=''}openFitPicker();render();toast('Upload deleted',1400)};
+          cell.onclick=()=>toast('Tap Done to finish editing',1500);
+        }else{
+          cell.onclick=()=>pick(u.img,'Uploaded');
+        }
+        pg.appendChild(cell);
+      });
+      if(!ups.length)pe.innerHTML='<div style="padding:26px 0 8px"><div style="font-size:30px;opacity:.4;margin-bottom:10px">🖼</div>No uploads yet — upload a design or pick one from Created.</div>';
+    }else{
+      creations.forEach(wk=>{
+        const cell=esc(`<div class="gcell"><img src="${wk.img}" style="filter:hue-rotate(${wk.hue||0}deg)"></div>`);
+        cell.onclick=()=>pick(wk.img,'From your creations');
+        pg.appendChild(cell);
+      });
+      if(!creations.length)pe.innerHTML='<div style="padding:26px 0 8px"><div style="font-size:30px;opacity:.4;margin-bottom:10px">🎨</div>No creations yet — upload a design or create one first.</div>';
+    }
+  }
+  function skeleton(){
+    if(!sh.isConnected)return;
+    pg.innerHTML='';pe.innerHTML='';
+    if(tab==='upload')fillUploadEntry();
+    const n=(tab==='upload'?5:6)-(tab==='upload'?0:0);
+    for(let i=0;i<n;i++)pg.appendChild(esc('<div class="gcell skel"></div>'));
+    setTimeout(populate,550);
   }
   dim.onclick=()=>{S.fitPickerEdit=false;closeOverlays()};
   phone.appendChild(dim);phone.appendChild(sh);
+  if(editing){populate()}else{skeleton()}
 }
 function openFitTattooSource(){
  closeOverlays();
