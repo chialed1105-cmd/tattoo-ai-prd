@@ -173,6 +173,11 @@
       scrollTo(0, 0);
       if (inner) requestAnimationFrame(() => inner.scrollIntoView({block: 'start'}));
       syncNav();
+    } else if (t && t.classList.contains('focus-view')) {
+      navTarget = id;
+      focusOn([t]);
+      scrollTo(0, 0);
+      syncNav();
     } else if (t && /-overview$|-checks$/.test(id) && ver) {
       navTarget = id;
       focusOn([$('.version-overview', t.closest('.version')), $('.version-intro', t.closest('.version'))].filter(Boolean));
