@@ -50,6 +50,18 @@ textarea.err{border-color:#e0504a;box-shadow:0 0 0 1px rgba(224,80,74,.35)}
 .tab.fit.on .ic{background:#fff}
 .tab.fit.on svg{stroke:#111;fill:#111}
 .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gchips{display:flex;gap:8px;padding:0 16px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchip{flex:none;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.08);color:#b6b0c4;font-size:11px;font-weight:600;cursor:pointer}
+.gchip.on{background:#fff;color:#111}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.gcard{background:rgba(255,255,255,.05);border-radius:12px;overflow:hidden;cursor:pointer}
+.gcard .gi{aspect-ratio:1;background:#fff;overflow:hidden}
+.gcard .gi img{width:100%;height:100%;object-fit:cover}
+.gcard .gn{padding:7px 10px 1px;font-size:12px;font-weight:700}
+.gcard .gm{padding:2px 10px 9px;display:flex;align-items:center;font-size:10px;color:#8d869c}
+.gcard .gm .lk{margin-left:auto;display:flex;align-items:center;gap:3px}
+.gcard .gm .lk svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.9}
 .dim{position:absolute;inset:0;background:rgba(5,4,9,.66);z-index:40}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#211c30;border-radius:26px 26px 0 0;padding:16px 18px 34px;max-height:78%;display:flex;flex-direction:column;color:#fff}
 .grab{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin:0 auto 14px}
@@ -250,6 +262,7 @@ function closeOverlays(){document.querySelectorAll('.dim,.sheet,.centerov').forE
 function svgTab(){return `<div style="height:76px;flex:none"></div><div class="tabbar">
 <div class="tab ${S.tab==='create'?'on':''}" data-a="tab-create"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 013 3L8 18.5 4 20zM14.5 6l3 3"/></svg></span>Create</div>
 <div class="tab fit ${S.tab==='fit'?'on':''}" data-a="tab-fit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c.6 4.6 1.9 6.4 6 9-4.1 2.6-5.4 4.4-6 9-.6-4.6-1.9-6.4-6-9 4.1-2.6 5.4-4.4 6-9z"/></svg></span>Fit</div>
+<div class="tab ${S.tab==='gallery'?'on':''}" data-a="tab-gallery"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>Gallery</div>
 <div class="tab ${S.tab==='profile'?'on':''}" data-a="tab-profile"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0115 0"/></svg></span>Profile</div></div>`}
 function bind(root,map){for(const k in map){const el=root.querySelector(`[data-a="${k}"]`);if(el)el.onclick=e=>{e.stopPropagation();map[k](e,el)}}}
 function bindAll(root,map){root.querySelectorAll('[data-a]').forEach(el=>{const k=el.dataset.a;if(map[k])el.onclick=e=>{e.stopPropagation();map[k](e,el)}})}
@@ -270,6 +283,7 @@ function cancelPendingImageSubmit(){if(S&&S.forms)S.forms.photo.pendingSubmit=fa
 function goCreateTab(){S.tab='create';S.screen='create';render()}
 function goFitTab(){cancelPendingImageSubmit();S.tab='fit';S.screen='fit';render()}
 function goProfileTab(){cancelPendingImageSubmit();S.tab='profile';S.screen='profile';render()}
+function goGalleryTab(){cancelPendingImageSubmit();S.tab='gallery';S.screen='gallery';render()}
 /* ---------- 大图查看器 ---------- */
 function openViewer(src){
   const ov=esc(`<div class="zv"><div class="zvx" data-a="x">✕</div><img src="${src}" draggable="false"></div>`);
@@ -408,7 +422,7 @@ function renderCreate(){
     adv:openAdvanced,upload:openSource,reup:openSource,
     removeimg(){const cc=cfg();cc.photoUploaded=false;cc.imgStatus='none';cc.pendingSubmit=false;renderCreate();toast('Image removed',1400)},
     create:doCreate,
-    'tab-create'(){},'tab-fit':goFitTab,'tab-profile':goProfileTab
+    'tab-create'(){},'tab-fit':goFitTab,'tab-gallery':goGalleryTab,'tab-profile':goProfileTab
   });
   updateCreateButton();
   if(S.focusPrompt){S.focusPrompt=false;setTimeout(()=>{const ta=phone.querySelector('#promptTa');if(ta){ta.focus();ta.scrollIntoView({block:'center'})}},80)}
@@ -928,6 +942,50 @@ function showFitFail(wk){
   phone.appendChild(ov);
 }
 /* ---------- 贴合结果详情（TryOn/Fit 共用） ---------- */
+const GALLERY=[
+ {id:'wolf',img:A+'gal-design-wolf-card.jpg',big:A+'gal-design-wolf.jpg',name:'Geometric Wolf',style:'Minimalism',likes:2400},
+ {id:'bull',img:A+'gal-design-bull.jpg',name:'Crimson Bull',style:'Japanese',likes:2100},
+ {id:'aztec',img:A+'gal-design-aztec.jpg',name:'Aztec Warrior Girl',style:'Realism',likes:1800},
+ {id:'flower',img:A+'gal-design-flower.jpg',name:'Geometric Flower',style:'Geometric',likes:1600},
+ {id:'phoenix',img:IMGS.ph,name:'Phoenix Tribe',style:'Tribal',likes:1200},
+ {id:'skull',img:IMGS.skull,name:'Skull & Roses',style:'Traditional',likes:986},
+ {id:'wolf2',img:A+'gal-design-wolf-card.jpg',hue:165,flip:1,name:'Moonlit Wolf',style:'Minimalism',likes:874},
+ {id:'skull2',img:IMGS.skull,hue:150,name:'Midnight Roses',style:'Blackwork',likes:652},
+];
+const GALCATS=['All','Minimalism','Japanese','Geometric','Realism','Traditional','Tribal','Blackwork'];
+function fmtLikes(n){return n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':''+n}
+function galImgStyle(it){return `filter:hue-rotate(${it.hue||0}deg)${it.flip?';transform:scaleX(-1)':''}`}
+function renderGallery(){
+  const cat=S.galCat||'All';
+  const items=GALLERY.filter(it=>cat==='All'||it.style===cat);
+  phone.innerHTML=`<div style="position:absolute;inset:0;overflow-y:auto;padding-top:54px;padding-bottom:90px;color:#fff"><div style="text-align:center;font-size:16px;font-weight:700;margin-bottom:12px">Gallery</div>
+  <div class="gchips">${GALCATS.map(c=>`<span class="gchip ${c===cat?'on':''}" data-cat="${c}">${c}</span>`).join('')}</div>
+  <div class="ggrid">${items.map(it=>{const fav=(S.galFav||{})[it.id]?1:0;return `<div class="gcard" data-gal="${it.id}"><div class="gi"><img src="${it.img}" style="${galImgStyle(it)}"></div><div class="gn">${it.name}</div><div class="gm">${it.style}<span class="lk"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg>${fmtLikes(it.likes+fav)}</span></div></div>`}).join('')}</div></div>${svgTab()}`;
+  phone.querySelectorAll('.gchip').forEach(c=>c.onclick=()=>{S.galCat=c.dataset.cat;render()});
+  phone.querySelectorAll('[data-gal]').forEach(c=>c.onclick=()=>{S.galCur=c.dataset.gal;S.screen='galdetail';render()});
+  phone.querySelectorAll('.tabbar .tab').forEach(t=>{
+    if(t.dataset.a==='tab-create')t.onclick=goCreateTab;
+    if(t.dataset.a==='tab-fit')t.onclick=goFitTab;
+    if(t.dataset.a==='tab-profile')t.onclick=goProfileTab;
+  });
+}
+function renderGalDetail(){
+  const it=GALLERY.find(x=>x.id===S.galCur)||GALLERY[0];
+  const fav=(S.galFav||{})[it.id]?1:0;
+  phone.innerHTML=`<div style="position:absolute;inset:0;overflow-y:auto;padding-top:54px;color:#fff">
+  <div style="display:flex;align-items:center;padding:0 14px;height:44px"><span data-a="back" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M15 5l-7 7 7 7"/></svg></span><span style="flex:1"></span><span data-a="share" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:10px"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="5.5" r="2.2"/><circle cx="17" cy="18.5" r="2.2"/><path d="M8 11l7-4.5M8 13l7 4.5"/></svg></span><span data-a="fav" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:${fav?'#ff5b7f':'#fff'};fill:${fav?'#ff5b7f':'none'};stroke-width:1.9"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg></span></div>
+  <div style="margin:6px 16px 0;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:1"><img src="${it.big||it.img}" style="width:100%;height:100%;object-fit:cover;${galImgStyle(it)}"></div>
+  <div style="padding:14px 20px 0"><div style="font-size:10px;letter-spacing:2px;color:#8d869c;font-weight:600">${it.style.toUpperCase()}</div><div style="font-size:21px;font-weight:800;margin:4px 0 3px">${it.name}</div><div style="display:flex;align-items:center;gap:5px;font-size:12px;color:#8d869c"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg>${fmtLikes(it.likes+fav)} likes</div></div>
+  <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;gap:12px"><div class="shbtn" data-a="save" style="flex:1;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Save</div><div class="shbtn" data-a="tryon" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:#111"><path d="M12 3c.6 4.6 1.9 6.4 6 9-4.1 2.6-5.4 4.4-6 9-.6-4.6-1.9-6.4-6-9 4.1-2.6 5.4-4.4 6-9z"/></svg>Try on</div></div></div>`;
+  const act={
+    back(){S.screen='gallery';render()},
+    share(){toast('Share sheet opened (simulated)',1700)},
+    fav(){S.galFav=S.galFav||{};if(S.galFav[it.id])delete S.galFav[it.id];else S.galFav[it.id]=1;render();toast(S.galFav[it.id]?'Added to favorites':'Removed from favorites',1400)},
+    save(){toast('Saved',1600)},
+    tryon(){S.fitTattoo=it.img;S.fitTattooSrc='From Gallery';goFitTab();toast('Design added — upload a skin photo to fit it',2200)}
+  };
+  phone.querySelectorAll('[data-a]').forEach(el=>{const f=act[el.dataset.a];if(f)el.onclick=f});
+}
 function renderFitDetail(){
   phone.innerHTML='';
   const fitTab=S.waitKind==='fit';
@@ -973,6 +1031,7 @@ function renderFit(){
     posreset(){S.fitPos=null;render();toast('Position reset',1300)},
     'tab-create':goCreateTab,
     'tab-fit'(){},
+    'tab-gallery':goGalleryTab,
     'tab-profile':goProfileTab
   });
   if(S.fitSkin&&S.fitTattoo)attachFitInteract(sc);
@@ -1207,7 +1266,7 @@ function render(){
   closeOverlays();
   const routes={splash:renderSplash,create:renderCreate,crop:renderCrop,generating:renderGenerating,results:renderResults,
   detail:renderDetail,vf:renderVF,camdenied:renderCamDenied,preview:renderPreview,wait:renderWait,fitdetail:renderFitDetail,
-  fit:renderFit,profile:renderProfile,settings:renderSettings};
+  fit:renderFit,profile:renderProfile,settings:renderSettings,gallery:renderGallery,galdetail:renderGalDetail};
   (routes[S.screen]||renderCreate)();
 }
 /* ---------- 场景开关 ---------- */
