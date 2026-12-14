@@ -958,9 +958,9 @@ function galImgStyle(it){return `filter:hue-rotate(${it.hue||0}deg)${it.flip?';t
 function renderGallery(){
   const cat=S.galCat||'All';
   const items=GALLERY.filter(it=>cat==='All'||it.style===cat);
-  phone.innerHTML=`<div style="position:absolute;inset:0;overflow-y:auto;padding-top:54px;padding-bottom:90px;color:#fff"><div style="text-align:center;font-size:16px;font-weight:700;margin-bottom:12px">Gallery</div>
+  phone.innerHTML=`<div style="position:absolute;inset:0;overflow-y:auto;padding-top:54px;padding-bottom:90px;color:#fff"><div class="logo" style="padding-top:0">TATTOO<em>✦</em></div>
   <div class="gchips">${GALCATS.map(c=>`<span class="gchip ${c===cat?'on':''}" data-cat="${c}">${c}</span>`).join('')}</div>
-  <div class="ggrid">${items.map(it=>{const fav=(S.galFav||{})[it.id]?1:0;return `<div class="gcard" data-gal="${it.id}"><div class="gi"><img src="${it.img}" style="${galImgStyle(it)}"></div><div class="gn">${it.name}</div><div class="gm">${it.style}<span class="lk"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg>${fmtLikes(it.likes+fav)}</span></div></div>`}).join('')}</div></div>${svgTab()}`;
+  <div class="ggrid">${items.map(it=>{const fav=(S.galFav||{})[it.id]?1:0;return `<div class="gcard" data-gal="${it.id}"><div class="gi"><img src="${it.img}" style="${galImgStyle(it)}"></div><div class="gm" style="padding:7px 10px 10px">${it.style}</div></div>`}).join('')}</div></div>${svgTab()}`;
   phone.querySelectorAll('.gchip').forEach(c=>c.onclick=()=>{S.galCat=c.dataset.cat;render()});
   phone.querySelectorAll('[data-gal]').forEach(c=>c.onclick=()=>{S.galCur=c.dataset.gal;S.screen='galdetail';render()});
   phone.querySelectorAll('.tabbar .tab').forEach(t=>{
@@ -975,10 +975,10 @@ function renderGalDetail(){
   phone.innerHTML=`<div style="position:absolute;inset:0;overflow-y:auto;padding-top:54px;color:#fff">
   <div style="display:flex;align-items:center;padding:0 14px;height:44px"><span data-a="back" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M15 5l-7 7 7 7"/></svg></span><span style="flex:1"></span><span data-a="share" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;margin-right:10px"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="5.5" r="2.2"/><circle cx="17" cy="18.5" r="2.2"/><path d="M8 11l7-4.5M8 13l7 4.5"/></svg></span><span data-a="fav" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:${fav?'#ff5b7f':'#fff'};fill:${fav?'#ff5b7f':'none'};stroke-width:1.9"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg></span></div>
   <div style="margin:6px 16px 0;border-radius:16px;overflow:hidden;background:#fff;aspect-ratio:1"><img src="${it.big||it.img}" style="width:100%;height:100%;object-fit:cover;${galImgStyle(it)}"></div>
-  <div style="padding:14px 20px 0"><div style="font-size:10px;letter-spacing:2px;color:#8d869c;font-weight:600">${it.style.toUpperCase()}</div><div style="font-size:21px;font-weight:800;margin:4px 0 3px">${it.name}</div><div style="display:flex;align-items:center;gap:5px;font-size:12px;color:#8d869c"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9"><path d="M12 20.5s-7.5-4.7-9.5-9C1 8 3 4.5 6.5 4.5c2 0 3.5 1 4.5 2.7 1-1.7 2.5-2.7 4.5-2.7C19 4.5 21 8 21.5 11.5c-.5 4.3-9.5 9-9.5 9z"/></svg>${fmtLikes(it.likes+fav)} likes</div></div>
+  <div style="padding:14px 20px 0"><div style="font-size:10px;letter-spacing:2px;color:#8d869c;font-weight:600">${it.style.toUpperCase()}</div><div style="font-size:21px;font-weight:800;margin:4px 0 3px">${it.name}</div></div>
   <div style="position:absolute;left:16px;right:16px;bottom:34px;display:flex;gap:12px"><div class="shbtn" data-a="save" style="flex:1;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Save</div><div class="shbtn" data-a="tryon" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:#111"><path d="M12 3c.6 4.6 1.9 6.4 6 9-4.1 2.6-5.4 4.4-6 9-.6-4.6-1.9-6.4-6-9 4.1-2.6 5.4-4.4 6-9z"/></svg>Try on</div></div></div>`;
   const act={
-    back(){S.screen='gallery';render()},
+    back(){if(S.galFrom==='profile'){S.galFrom=null;S.screen='profile'}else{S.screen='gallery'}render()},
     share(){toast('Share sheet opened (simulated)',1700)},
     fav(){S.galFav=S.galFav||{};if(S.galFav[it.id])delete S.galFav[it.id];else S.galFav[it.id]=1;render();toast(S.galFav[it.id]?'Added to favorites':'Removed from favorites',1400)},
     save(){toast('Saved',1600)},
@@ -1172,10 +1172,24 @@ function renderProfile(){
   }
   const sc=esc(`<div class="screen"></div>`);
   sc.innerHTML=`<div class="logo" style="display:flex;align-items:center">Profile<span style="margin-left:auto;font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center" data-a="gear">⚙</span></div>
+  <div class="seg"><div class="${S.profTab==='fav'?'':'on'}" data-a="ptabc">Creations</div><div class="${S.profTab==='fav'?'on':''}" data-a="ptabf">Favorites</div></div>
   <div class="sbody" style="padding-top:4px;padding-bottom:92px" id="profileBody"></div>
   ${svgTab()}`;
   phone.appendChild(sc);
   const body=sc.querySelector('#profileBody');
+  sc.querySelector('[data-a=ptabc]').onclick=()=>{S.profTab='cre';render()};
+  sc.querySelector('[data-a=ptabf]').onclick=()=>{S.profTab='fav';render()};
+  if(S.profTab==='fav'){
+    const favs=GALLERY.filter(it=>S.galFav&&S.galFav[it.id]);
+    if(!favs.length){
+      body.innerHTML=`<div class="emptywrap"><div style="font-size:42px;margin-top:40px">🤍</div><b style="font-size:17px;margin-top:12px">No favorites yet</b><p style="font-size:12px;color:#9a93ab;margin:9px 0 18px;line-height:1.6">Tap the heart on a design in Gallery<br>and it will appear here.</p><button class="shbtn" data-a="gogal" style="width:190px">Browse Gallery</button></div>`;
+      body.querySelector('[data-a=gogal]').onclick=goGalleryTab;
+    }else{
+      body.innerHTML=`<div class="grid2">${favs.map(it=>`<div class="pcell" data-fav="${it.id}" style="cursor:pointer"><img src="${it.img}" style="${galImgStyle(it)}"><div class="st">${it.style}</div></div>`).join('')}</div><div class="note">Favorites are stored on this device.<br>Tap a design to view, fit, or unfavorite it.</div>`;
+      body.querySelectorAll('[data-fav]').forEach(c=>c.onclick=()=>{S.galCur=c.dataset.fav;S.galFrom='profile';S.screen='galdetail';render()});
+    }
+    return;
+  }
   if(S.profileMode==='loading'){
     body.innerHTML=`<div style="font-size:14px;font-weight:700;margin:4px 0 12px">Creations</div><div class="grid2">${'<div class="skel"></div>'.repeat(6)}</div><div class="note">Loading your creations…</div>`;
   }else if(S.profileMode==='error'){
