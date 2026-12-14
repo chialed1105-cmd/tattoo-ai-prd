@@ -1047,8 +1047,8 @@ function openFitPicker(){
     pg.innerHTML='';pe.innerHTML='';
     const creations=S.works.filter(w=>w.type==='gen'&&w.status==='done');
     const failKey='pkf_'+tab;
-    if(tab==='upload')fillUploadEntry();
-    if(S.scenario==='pickerfail'&&!S[failKey]){
+    if(tab==='upload'&&ups.length)fillUploadEntry();
+    if(tab==='created'&&S.scenario==='pickerfail'&&!S[failKey]){
       pe.innerHTML=`<div style="padding:30px 0 8px"><div style="font-size:34px;opacity:.45;margin-bottom:12px">⚠️</div>Couldn't load your ${tab==='upload'?'uploads':'creations'}.<br>Check your connection and try again.<br><span style="display:inline-block;margin-top:14px;background:#fff;color:#14121a;font-size:13px;font-weight:700;padding:11px 40px;border-radius:99px;cursor:pointer" data-a="retry">Retry</span></div>`;
       pe.querySelector('[data-a=retry]').onclick=()=>{S[failKey]=true;skeleton()};
       return;
@@ -1064,14 +1064,18 @@ function openFitPicker(){
         }
         pg.appendChild(cell);
       });
-      if(!ups.length)pe.innerHTML='<div style="padding:26px 0 8px"><div style="font-size:30px;opacity:.4;margin-bottom:10px">🖼</div>No uploads yet — upload a design or pick one from Created.</div>';
+      if(!ups.length){
+        const ce=esc(`<div style="display:flex;flex-direction:column;align-items:center;padding:22px 0 8px;gap:14px"><div class="gcell" style="width:42%;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfcad9;font-size:11px;gap:4px;border-radius:14px"><b style="font-size:26px;font-weight:300">＋</b>Upload</div><div style="text-align:center;font-size:11px;color:#8d869c;line-height:1.6">No uploads yet — upload a design or pick one from Created.</div></div>`);
+        ce.querySelector('.gcell').onclick=()=>{closeOverlays();openFitTattooSource()};
+        pe.innerHTML='';pe.appendChild(ce);
+      }
     }else{
       creations.forEach(wk=>{
         const cell=esc(`<div class="gcell"><img src="${wk.img}" style="filter:hue-rotate(${wk.hue||0}deg)"></div>`);
         cell.onclick=()=>pick(wk.img,'From your creations');
         pg.appendChild(cell);
       });
-      if(!creations.length)pe.innerHTML='<div style="padding:26px 0 8px"><div style="font-size:30px;opacity:.4;margin-bottom:10px">🎨</div>No creations yet — upload a design or create one first.</div>';
+      if(!creations.length)pe.innerHTML='<div style="padding:26px 0 8px"><div style="font-size:30px;opacity:.4;margin-bottom:10px">🎨</div>No creations yet</div>';
     }
   }
   function skeleton(){
