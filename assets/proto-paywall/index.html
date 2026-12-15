@@ -69,6 +69,29 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;b
 .lockcell{aspect-ratio:1;border-radius:14px;background:#2a2438;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .lockcell svg{width:22px;height:22px;stroke:#8d869c;fill:none;stroke-width:2}
 .srcbar{padding:6px 20px 0;font-size:11.5px;color:#6f6780}
+.pwbgimg{position:absolute;inset:0;background:url('../paywall-bg.jpg') center/cover}
+.pwfade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,14,.2) 0%,rgba(10,8,14,.55) 30%,rgba(10,8,14,.9) 58%,#0f0d16 80%);overflow-y:auto;scrollbar-width:none}
+.pwfade::-webkit-scrollbar{display:none}
+.pwbrand{text-align:center;font-size:15px;font-weight:800;margin-top:2px}
+.pwbrand em{color:#e0504a;font-style:normal}
+.trialrow{margin:14px 20px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px 13px;display:flex;align-items:center;cursor:pointer}
+.trialrow .tl{font-size:13.5px;font-weight:700}
+.trialrow .td{font-size:10px;color:#9a93ab;margin-top:1px}
+.tgl{margin-left:auto;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;flex:none;transition:background .15s}
+.tgl::after{content:'';position:absolute;top:2.5px;left:2.5px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl.on{background:#e0504a}
+.tgl.on::after{left:20.5px}
+.trust{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:#b6b0c4;margin-top:14px}
+.trust svg{width:13px;height:13px;stroke:#7fe0a8;fill:none;stroke-width:2.2}
+.fineprint{text-align:center;font-size:10px;color:#8d869c;margin:10px 30px 4px;line-height:1.5}
+.retfull{position:absolute;inset:0;z-index:50;color:#fff;display:flex;flex-direction:column}
+.retfull .rbg{position:absolute;inset:0;background:url('../paywall-hero.jpg') center 25%/cover}
+.retfull .rgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,14,.15) 0%,rgba(10,8,14,.05) 30%,rgba(10,8,14,.92) 60%,#0f0d16 76%)}
+.retfull .rc{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:14px 22px 26px}
+.cdb{display:flex;gap:9px;justify-content:center;margin-top:8px}
+.cdb .box{width:52px;height:52px;border-radius:11px;background:#fff;color:#111;font-size:27px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cdb .sep{font-size:27px;font-weight:800;align-self:center}
+.lmt{display:inline-block;background:#e0504a;font-size:10.5px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.04em}
 </style></head><body>
 <div class="panel"><h3>场景</h3><div class="chips">
 <button class="chip on" data-s="main">主会员页（设置入口）</button>
@@ -93,10 +116,11 @@ function esc(h){const d=document.createElement('div');d.innerHTML=h;return d.fir
 function toast(html,ms=2400){const old=$('.toast');if(old)old.remove();const t=esc(`<div class="toast">${html}</div>`);phone.appendChild(t);setTimeout(()=>t.remove(),ms)}
 function xsvg(){return `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>`}
 const TIER_DATA={
-  main:[{id:'weekly',n:'Weekly',p:'$6.99 / week',trial:'3-DAY FREE TRIAL'},{id:'yearly',n:'Yearly',p:'$39.99 / year',sub:'just $0.77 / week'}],
-  unlock:[{id:'weekly',n:'Weekly',p:'$6.99 / week',trial:'3-DAY FREE TRIAL'},{id:'monthly',n:'Monthly',p:'$12.99 / month'}]
+  main:[{id:'weekly',n:'Weekly',price:'$6.99',per:'/ week'},{id:'yearly',n:'Yearly',price:'$39.99',per:'/ year',sub:'Just $0.77 per week · save 89%',badge:'BEST VALUE'}],
+  unlock:[{id:'weekly',n:'Weekly',price:'$6.99',per:'/ week'},{id:'yearly',n:'Yearly',price:'$39.99',per:'/ year',sub:'Just $0.77 per week · save 89%',badge:'BEST VALUE'}]
 };
 let tier='weekly';
+if(typeof state!=='undefined'&&state.trialOn===undefined)state.trialOn=true;
 function render(){
   if(['payok','paycancel','payfail','paypending','restore-ok','restore-none'].includes(state.scenario)){
     renderLoading();
@@ -131,45 +155,72 @@ function renderHome(msg){
 function renderMain(unlock){
   phone.innerHTML='';
   const tiers=TIER_DATA[unlock?'unlock':'main'];
-  const sc=esc(`<div class="pw"></div>`);
-  sc.innerHTML=`<div class="pwtop"><div class="xc" data-a="x">${xsvg()}</div><span class="restore" data-a="restore">Restore</span></div>
+  const sc=esc(`<div class="pw" style="background:none"><div class="pwbgimg"></div><div class="pwfade" id="pwf"></div></div>`);
+  const f=sc.querySelector('#pwf');
+  const trialOn=state.trialOn;
+  const wkSub=trialOn?'3 days free, then $6.99/week':'Billed weekly, cancel anytime';
+  const ctaTxt=(trialOn&&tier==='weekly')?'Start Free Trial':'Continue';
+  const fine=tier==='yearly'?'$39.99 per year until cancelled.':(trialOn?'3 days free, then $6.99 per week until cancelled.':'$6.99 per week until cancelled.');
+  f.innerHTML=`<div class="pwtop"><span class="restore" data-a="restore">Restore</span><div class="xc" data-a="x">${xsvg()}</div></div>
   <div class="srcbar">来源入口：${unlock?'结果解锁':'设置'}（埋点记录 source）</div>
-  <svg class="crown" viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.7"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 10h-15z"/><path d="M5 21h14"/></svg>
-  <div class="pwtitle">${unlock?'Unlock Your Designs':'Unlock Tattoo AI Pro'}</div>
-  <div class="pwsub">${unlock?'Save and fit all your tattoo results':'Unlimited creations, HD exports and more'}</div>
-  ${unlock?'<div class="lockgrid">'+('<div class="lockcell"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>').repeat(2)+'</div>':''}
-  <div class="benefits">
-    ${['Unlimited tattoo generations','Fit to Skin try-on previews','HD & transparent exports','No watermarks'].map(b=>`<div class="benefit"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>${b}</div>`).join('')}
+  <div class="pwbrand">TATTOO<em>✦</em></div>
+  <div class="pwtitle" style="font-size:22px;margin-top:6px">${unlock?'Unlock your results':'Turn your ideas into tattoo art'}</div>
+  <div class="pwsub">${unlock?'This design and more are waiting. Go unlimited to view, fit and export them all.':'Unlock unlimited generations, skin-fit previews and premium exports.'}</div>
+  <div class="benefits" style="margin-top:14px;gap:9px">
+    ${['Unlimited generations & skin fits','HD export, no watermark','Transparent-background export'].map(b=>`<div class="benefit" style="font-size:12.5px"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>${b}</div>`).join('')}
   </div>
-  <div class="tiers" id="tiers"></div>
-  <button class="cta" data-a="cta">Try Free for 3 Days</button>
-  <div class="legal">示意价格 · Cancel anytime. Payment chain events 26–34 tracked here.</div>`;
-  const tw=sc.querySelector('#tiers');
+  <div class="trialrow" data-a="toggle"><div><div class="tl">${trialOn?'Free trial enabled':'Enable free trial'}</div><div class="td">3 days free on the weekly plan</div></div><div class="tgl ${trialOn?'on':''}"></div></div>
+  <div class="tiers" id="tiers" style="margin-top:14px"></div>
+  <div class="trust"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Secure payment · Cancel anytime</div>
+  <button class="cta" data-a="cta" style="margin-top:12px">${ctaTxt}</button>
+  <div class="fineprint">${fine}</div>
+  <div class="legal" style="margin-top:6px">Terms · Privacy ｜ 价格为示意 · 埋点 26–34 覆盖支付链路</div>`;
+  const tw=f.querySelector('#tiers');
   tiers.forEach(t=>{
+    const isWk=t.id==='weekly';
+    const badge=isWk?(trialOn?'<div class="trial">3-DAY FREE TRIAL</div>':''):(t.badge?`<div class="trial">${t.badge}</div>`:'');
     const el=esc(`<div class="tier ${t.id===tier?'on':''}" data-t="${t.id}">
-      <div class="radio"></div><div><div class="tn">${t.n}</div><div class="tp">${t.p}</div></div>
-      <div class="price"><b>${t.p.split(' /')[0].replace('$','$')}</b><span>/${t.p.split('/')[1]}</span></div>
-      ${t.trial?`<div class="trial">${t.trial}</div>`:''}</div>`);
-    el.onclick=()=>{tier=t.id;[...tw.children].forEach(x=>x.classList.toggle('on',x.dataset.t===tier));toast('档位点击 · '+tier+'（埋点 23）',1400)};
+      <div class="radio"></div><div><div class="tn">${t.n}</div><div class="tp">${isWk?wkSub:t.sub}</div></div>
+      <div class="price"><b>${t.price}</b><span>${t.per}</span></div>
+      ${badge}</div>`);
+    el.onclick=()=>{tier=t.id;toast('档位点击 · '+tier+'（埋点 23）',1200);setTimeout(()=>renderMain(unlock),350)};
     tw.appendChild(el);
   });
-  sc.querySelector('[data-a=x]').onclick=()=>openRetention();
-  sc.querySelector('[data-a=restore]').onclick=()=>toast('恢复购买点击（埋点 15）→ 结果：成功 / 无订单');
-  sc.querySelector('[data-a=cta]').onclick=()=>toast('点击支付 · '+tier+'（埋点 26）→ 发起支付（28）');
+  f.querySelector('[data-a=toggle]').onclick=()=>{
+    state.trialOn=!state.trialOn;
+    tier=state.trialOn?'weekly':'yearly';
+    toast('试用开关点击 → '+(state.trialOn?'on':'off')+'（埋点 39）',1200);
+    setTimeout(()=>renderMain(unlock),350);
+  };
+  f.querySelector('[data-a=x]').onclick=()=>openRetention();
+  f.querySelector('[data-a=restore]').onclick=()=>toast('恢复购买点击（埋点 15）→ 结果：成功 / 无订单');
+  f.querySelector('[data-a=cta]').onclick=()=>toast('点击支付 · '+tier+'（埋点 26）→ 发起支付（28）');
   phone.appendChild(sc);
 }
 function openRetention(){
-  const ov=esc(`<div class="overlay3"><div class="retbox">
-    <div class="xc retx" data-a="x" style="width:34px;height:34px">${xsvg()}</div>
-    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.7" style="margin:0 auto;display:block"><path d="M3 8l4 4 5-6 5 6 4-4-1.5 10h-15z"/></svg>
-    <h4>Wait — try 7 days free</h4>
-    <p>Before you go: start a 7-day free trial and keep unlimited access.<br>（结果解锁入口为 3 天试用版本）</p>
-    <button class="cta" data-a="claim">Start 7-Day Free Trial</button>
-    <div class="restore" style="margin-top:14px" data-a="no">No thanks</div>
+  const ov=esc(`<div class="retfull"><div class="rbg"></div><div class="rgrad"></div><div class="rc">
+    <div style="display:flex;justify-content:flex-end"><div class="xc" data-a="x">${xsvg()}</div></div>
+    <div style="flex:1"></div>
+    <div class="cdb"><div class="box" id="cdm">04</div><div class="sep">:</div><div class="box" id="cds">59</div></div>
+    <div style="text-align:center;margin-top:12px"><span class="lmt">LIMITED OFFER</span></div>
+    <div style="text-align:center;font-size:23px;font-weight:800;margin-top:12px;line-height:1.3">Wait — 7 days free,<br>on us</div>
+    <div style="text-align:center;font-size:12px;color:#c9c3d6;margin-top:8px;line-height:1.55">Everything unlimited for a full week.<br>One tap to try, cancel anytime.</div>
+    <button class="cta" data-a="claim" style="margin:16px 0 0">Claim 7 Free Days</button>
+    <div class="fineprint">Then $6.99 per week until cancelled.</div>
+    <div class="restore" style="text-align:center;margin-top:12px" data-a="no">No thanks</div>
   </div></div>`);
-  ov.querySelector('[data-a=x]').onclick=()=>{ov.remove();renderHome('挽留关闭（埋点 25）· 返回来源页')};
-  ov.querySelector('[data-a=no]').onclick=ov.querySelector('[data-a=x]').onclick;
-  ov.querySelector('[data-a=claim]').onclick=()=>{ov.remove();toast('挽留支付点击（埋点 27）→ 发起支付',2600)};
+  let sec=299;
+  const tm=setInterval(()=>{
+    sec--;
+    if(sec<0){clearInterval(tm);ov.remove();renderHome('倒计时归零 · 挽留页自动关闭，优惠失效（本次会话）');return}
+    const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+    const em=ov.querySelector('#cdm'),es=ov.querySelector('#cds');
+    if(em)em.textContent=mm;if(es)es.textContent=ss;
+  },1000);
+  const close=()=>{clearInterval(tm);ov.remove();renderHome('挽留关闭（埋点 25）· 返回来源页')};
+  ov.querySelector('[data-a=x]').onclick=close;
+  ov.querySelector('[data-a=no]').onclick=close;
+  ov.querySelector('[data-a=claim]').onclick=()=>{clearInterval(tm);ov.remove();toast('挽留支付点击 · weekly + 7 天试用（埋点 27）→ 发起支付',2600)};
   phone.appendChild(ov);
 }
 function renderGate(kind){
