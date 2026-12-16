@@ -126,23 +126,19 @@ let tier='weekly';
 if(typeof state!=='undefined'&&state.trialOn===undefined)state.trialOn=true;
 function render(){
   if(['payok','paycancel','payfail','paypending','restore-ok','restore-none'].includes(state.scenario)){
-    renderLoading();
-    setTimeout(()=>renderMain(state.scenario.startsWith('unlock')),700);
+    renderMain(state.scenario.startsWith('unlock'));
     setTimeout(()=>{
       const m={payok:'Payment successful · Pro active（档位 '+tier+'）',paycancel:'Payment cancelled',payfail:'Payment failed. Please try again.',paypending:'Purchase pending approval','restore-ok':'Purchase restored · Pro active','restore-none':'No previous purchase found'}[state.scenario];
       toast(m,3000);
-    },1300);
+    },400);
     state.scenario='main';syncChips('main');
     return;
   }
-  renderLoading();
-  setTimeout(()=>{
-    if(state.scenario==='main')renderMain(false);
-    else if(state.scenario==='unlock')renderMain(true);
-    else if(state.scenario==='gate')renderCredits(false);
-    else if(state.scenario==='credits-member')renderCredits(true);
-    else renderGate('export');
-  },900);
+  if(state.scenario==='main')renderMain(false);
+  else if(state.scenario==='unlock')renderMain(true);
+  else if(state.scenario==='gate')renderCredits(false);
+  else if(state.scenario==='credits-member')renderCredits(true);
+  else renderGate('export');
 }
 function renderLoading(){
   phone.innerHTML='';

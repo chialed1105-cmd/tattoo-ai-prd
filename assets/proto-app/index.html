@@ -1195,14 +1195,15 @@ function renderProfile(){
     },1500);
   }
   const sc=esc(`<div class="screen"></div>`);
-  sc.innerHTML=`<div class="logo" style="display:flex;align-items:center">Profile<span style="margin-left:auto;font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center" data-a="gear">⚙</span></div>
-  <div data-a="proban" style="margin:10px 16px 4px;background:linear-gradient(135deg,#3a2d1c,#241d33 70%);border:1.5px solid rgba(255,217,138,.4);border-radius:16px;padding:11px 13px;display:flex;align-items:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/></svg><div style="margin-left:11px"><div style="font-size:13.5px;font-weight:800">Tattoo AI Pro</div><div style="font-size:10px;color:#c9b98f;margin-top:2px">More credits · HD exports · no watermark</div></div><div style="margin-left:auto;font-size:20px;color:#c9b98f">›</div></div>
+  sc.innerHTML=`<div class="logo" style="display:flex;align-items:center">Profile${S.member?`<span data-a="cpill" style="margin-left:auto;margin-right:10px;background:rgba(255,217,138,.1);border:1.5px solid rgba(255,217,138,.45);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#ffd98a;display:flex;align-items:center;cursor:pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.8" style="margin-right:4px"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>42</span>`:''}<span style="${S.member?'':'margin-left:auto;'}font-size:18px;cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center" data-a="gear">⚙</span></div>
+  ${S.member?'':`<div data-a="proban" style="margin:10px 16px 4px;background:linear-gradient(135deg,#3a2d1c,#241d33 70%);border:1.5px solid rgba(255,217,138,.4);border-radius:16px;padding:11px 13px;display:flex;align-items:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/></svg><div style="margin-left:11px"><div style="font-size:13.5px;font-weight:800">Tattoo AI Pro</div><div style="font-size:10px;color:#c9b98f;margin-top:2px">More credits · HD exports · no watermark</div></div><div style="margin-left:auto;font-size:20px;color:#c9b98f">›</div></div>`}
   <div class="seg"><div class="${S.profTab==='fav'?'':'on'}" data-a="ptabc">Creations</div><div class="${S.profTab==='fav'?'on':''}" data-a="ptabf">Favorites</div></div>
   <div class="sbody" style="padding-top:4px;padding-bottom:92px" id="profileBody"></div>
   ${svgTab()}`;
   phone.appendChild(sc);
   const body=sc.querySelector('#profileBody');
-  sc.querySelector('[data-a=proban]').onclick=()=>toast('会员入口点击 · profile（埋点 14 · 1.0.1）→ 会员页',1800);
+  const pb=sc.querySelector('[data-a=proban]');if(pb)pb.onclick=()=>toast('会员入口点击 · profile（埋点 14 · 1.0.1）→ 会员页',1800);
+  const cp=sc.querySelector('[data-a=cpill]');if(cp)cp.onclick=()=>toast('积分 pill 点击 · profile（1.0.1）→ 积分页',1800);
   sc.querySelector('[data-a=ptabc]').onclick=()=>{S.profTab='cre';render()};
   sc.querySelector('[data-a=ptabf]').onclick=()=>{S.profTab='fav';render()};
   if(S.profTab==='fav'){
