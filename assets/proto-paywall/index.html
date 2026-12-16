@@ -72,7 +72,7 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;b
 .pwbgimg{position:absolute;inset:0;background:url('../paywall-bg.jpg') center/cover}
 .pwfade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,14,.2) 0%,rgba(10,8,14,.55) 30%,rgba(10,8,14,.9) 58%,#0f0d16 80%);overflow-y:auto;scrollbar-width:none}
 .pwfade::-webkit-scrollbar{display:none}
-.pwbrand{text-align:center;font-size:15px;font-weight:800;margin-top:2px}
+.pwbrand{text-align:center;font-size:15px;font-weight:800;margin-top:110px}
 .pwbrand em{color:#e0504a;font-style:normal}
 .trialrow{margin:14px 20px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:11px 13px;display:flex;align-items:center;cursor:pointer}
 .trialrow .tl{font-size:13.5px;font-weight:700}
@@ -166,7 +166,7 @@ function renderMain(unlock){
   <div class="pwtitle" style="font-size:22px;margin-top:6px">${unlock?'Unlock your results':'Turn your ideas into tattoo art'}</div>
   ${unlock?'<div class="pwsub">This design and more are waiting. Go unlimited to view, fit and export them all.</div>':''}
   <div class="benefits" style="margin-top:14px;gap:9px">
-    ${['Unlimited generations & skin fits','HD export, no watermark','Transparent-background export'].map(b=>`<div class="benefit" style="font-size:12.5px"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>${b}</div>`).join('')}
+    ${['Generate any tattoo you imagine','Preview tattoos on your body, true to life','Get professional tattoo advice'].map(b=>`<div class="benefit" style="font-size:12.5px"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>${b}</div>`).join('')}
   </div>
   <div class="tiers" id="tiers" style="margin-top:14px"></div>
   <div class="trust"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Secure payment · Cancel anytime</div>
