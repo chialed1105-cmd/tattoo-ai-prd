@@ -458,7 +458,29 @@ function renderCreateBackground(){
  /* 保留弹窗，仅在关闭后重绘；偏好封面变化在下次回到首页时可见 */
 }
 /* ---------- 图片来源、权限与裁剪 ---------- */
+function openConsent(next,source){
+  closeOverlays();
+  const ov=esc(`<div class="centerov"><div class="dlg" style="text-align:left;position:relative">
+  <div data-a="x" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:#b6b0c4">✕</div>
+  <b style="font-size:16.5px;line-height:1.35;display:block;padding-right:28px">Your photos, in safe hands</b>
+  <p style="font-size:12px;color:#c9c3d6;margin:10px 0 12px;line-height:1.55">To create and fit your tattoo designs, photos you upload are securely processed by trusted AI partners.</p>
+  <b style="font-size:12.5px">We protect your data:</b>
+  <ul style="list-style:none;margin:7px 0 16px;font-size:12px;color:#c9c3d6;line-height:1.6">
+  <li>· No personal identity information is shared</li>
+  <li>· Photos are used only for content generation</li>
+  <li>· Never sold to third parties</li>
+  <li>· You stay in control of your data at all times</li></ul>
+  <button class="shbtn" data-a="agree" style="width:100%">Agree and Continue</button>
+  <div style="text-align:center;font-size:10.5px;color:#8d869c;margin-top:10px">Learn more in our <u>Privacy Policy</u></div>
+  </div></div>`);
+  ov.querySelector('[data-a=agree]').onclick=()=>{S.consented=1;ov.remove();toast('授权同意（埋点 77）',1200);next()};
+  ov.querySelector('[data-a=x]').onclick=()=>{ov.remove();toast('授权关闭未同意（埋点 78）· 再次点击仍弹出',1600)};
+  phone.appendChild(ov);
+  toast('授权弹窗展示（埋点 76 · '+source+'）',1500);
+}
+function consentThen(next,source){if(S.consented){next()}else{openConsent(next,source)}}
 function openSource(){
+  if(!S.consented){openConsent(()=>openSource(),'ai_photo');return}
   closeOverlays();
   const dim=esc('<div class="dim"></div>');
   const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
@@ -1071,6 +1093,7 @@ function openFitTips(){
   phone.appendChild(dim);phone.appendChild(sh);
 }
 function openFitSource(){
+  if(!S.consented){openConsent(()=>openFitSource(),'fit_skin');return}
   closeOverlays();
   const dim=esc('<div class="dim"></div>');
   const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
@@ -1150,6 +1173,7 @@ function openFitPicker(){
   if(editing){populate()}else{skeleton()}
 }
 function openFitTattooSource(){
+ if(!S.consented){openConsent(()=>openFitTattooSource(),'fit_tattoo');return}
  closeOverlays();
  const dim=esc('<div class="dim"></div>');
  const sh=esc(`<div class="sheet"><div class="grab"></div><h3>Upload your image</h3>
