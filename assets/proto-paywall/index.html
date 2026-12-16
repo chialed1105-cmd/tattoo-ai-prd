@@ -164,13 +164,12 @@ function renderMain(unlock){
   const fine=(trialOn&&tier==='weekly')?'$0.29 for 3 days, then $6.99 per week until cancelled.':(tier==='monthly'?'$3.99 per month until cancelled.':'$6.99 per week until cancelled.');
   f.innerHTML=`<div class="pwtop"><div class="xc" data-a="x">${xsvg()}</div><span></span></div>
   <div class="srcbar">来源入口：${unlock?'结果解锁':'设置'}（埋点记录 source）</div>
-  <div class="pwbrand">TATTOO<em>✦</em></div>
-  <div class="pwtitle" style="font-size:22px;margin-top:6px">${unlock?'Unlock your results':'Turn your ideas into tattoo art'}</div>
+  <div class="pwtitle" style="font-size:22px;margin-top:118px">${unlock?'Unlock your results':'Turn your ideas into tattoo art'}</div>
   ${unlock?'<div class="pwsub">This design and more are waiting. Go unlimited to view, fit and export them all.</div>':''}
   <div class="benefits" style="margin-top:14px;gap:9px">
     ${['Generate any tattoo you imagine','Preview tattoos on your body, true to life','Get professional tattoo advice'].map(b=>`<div class="benefit" style="font-size:12.5px"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>${b}</div>`).join('')}
   </div>
-  <div class="trialrow" data-a="toggle"><div><div class="tl">${trialOn?'3-day trial enabled':'Enable 3-day trial'}</div><div class="td">$0.29 for 3 days on the weekly plan</div></div><div class="tgl ${trialOn?'on':''}"></div></div>
+  <div class="trialrow" data-a="toggle"><div class="tl">${trialOn?'3-day trial enabled':'Enable 3-day trial'}</div><div class="tgl ${trialOn?'on':''}"></div></div>
   <div class="tiers" id="tiers" style="margin-top:14px"></div>
   <div class="trust"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Secure payment · Cancel anytime</div>
   <button class="cta" data-a="cta" style="margin-top:12px">${ctaTxt}</button>
