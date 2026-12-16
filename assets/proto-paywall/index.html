@@ -156,20 +156,9 @@ function renderHome(msg){
   const sc=esc(`<div class="screen" style="align-items:center;justify-content:center;color:#fff"><div style="color:#9a93ab;font-size:13.5px;padding:0 40px;text-align:center;line-height:1.7">${msg}<br><br><button class="obtn" style="border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:13px;border-radius:999px;padding:9px 22px;cursor:pointer" onclick="location.reload()">重新进入会员页</button></div></div>`);
   phone.appendChild(sc);
 }
-function renderSuccess(kind,n){
-  phone.innerHTML='';
-  const isSub=kind==='sub';
-  const sc=esc(`<div class="pw" style="background:none"><div class="pwbgimg"></div><div class="pwfade" style="display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;padding:0 20px">
-  <div style="flex:1"></div>
-  <div style="width:76px;height:76px;border-radius:50%;background:#7fe0a8;display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0f0d16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <div style="font-size:22px;font-weight:800;margin-top:20px">${isSub?'Welcome to Pro':'Purchase complete'}</div>
-  <div style="font-size:12.5px;color:#c9c3d6;margin-top:10px;line-height:1.65;padding:0 30px">${isSub?'Your plan is active — <b style="color:#fff">30 credits</b> have been added to your account.':'<b style="color:#fff">'+n+' credits</b> have been added to your account.'}</div>
-  <div style="flex:1"></div>
-  <button class="cta" data-a="cont" style="width:100%">Continue</button>
-  <div class="fineprint" style="margin:10px 0 34px">${isSub?'Credits refresh every billing cycle.':'Credits never expire. Use them anytime.'}（成功页展示 · 埋点 42）</div>
-  </div>`);
-  sc.querySelector('[data-a=cont]').onclick=()=>renderHome('Continue → 回到原业务上下文，继续被中断的动作（生成 / 解锁 / 导出）');
-  phone.appendChild(sc);
+function payCloseout(msg){
+  toast(msg+'（支付成功 · 埋点 32）',1700);
+  setTimeout(()=>renderHome('支付页面自动关闭 → 回到原业务上下文，继续被中断的动作'),1900);
 }
 function renderCredits(member){
   phone.innerHTML='';
@@ -189,7 +178,7 @@ function renderCredits(member){
   const pw2=f.querySelector('#packs');
   packs.forEach((p,i)=>{
     const el=esc(`<div class="tier ${i===2?'on':''}" style="padding:12px 14px;cursor:pointer">${i===2?'<div class="trial">BEST VALUE</div>':''}<div class="radio"></div><div><div class="tn" style="font-size:14px">${p[1]}</div><div class="tp">${p[2]}</div></div><div class="price"><b>${p[3]}</b></div></div>`);
-    el.onclick=()=>{toast('积分包点击 · '+p[0]+'（埋点 41）→ 支付中…',1000);setTimeout(()=>renderSuccess('cr',parseInt(p[1])),1100)};
+    el.onclick=()=>{toast('积分包点击 · '+p[0]+'（埋点 41）→ 支付中…',1000);setTimeout(()=>payCloseout(parseInt(p[1])+' credits added'),1100)};
     pw2.appendChild(el);
   });
   f.querySelector('[data-a=x]').onclick=()=>renderHome('积分页关闭 · 回到原页面，草稿与配置保留');
@@ -240,7 +229,7 @@ function renderMain(unlock){
   };
   f.querySelector('[data-a=x]').onclick=()=>openRetention();
   f.querySelector('[data-a=restore]').onclick=()=>toast('恢复购买点击（埋点 15）→ 结果：成功 / 无订单');
-  f.querySelector('[data-a=cta]').onclick=()=>{toast('点击支付 · '+tier+'（埋点 26）→ 支付中…',900);setTimeout(()=>renderSuccess('sub'),1100)};
+  f.querySelector('[data-a=cta]').onclick=()=>{toast('点击支付 · '+tier+'（埋点 26）→ 支付中…',900);setTimeout(()=>payCloseout('Welcome to Pro — 30 credits added'),1100)};
   phone.appendChild(sc);
 }
 function openRetention(){
@@ -266,7 +255,7 @@ function openRetention(){
   const close=()=>{clearInterval(tm);ov.remove();renderHome('挽留关闭（埋点 25）· 返回来源页')};
   ov.querySelector('[data-a=x]').onclick=close;
   ov.querySelector('[data-a=no]').onclick=close;
-  ov.querySelector('[data-a=claim]').onclick=()=>{clearInterval(tm);ov.remove();toast('挽留支付点击 · weekly 3 天试用 $0.29（埋点 27）→ 支付中…',1200);setTimeout(()=>renderSuccess('sub'),1300)};
+  ov.querySelector('[data-a=claim]').onclick=()=>{clearInterval(tm);ov.remove();toast('挽留支付点击 · weekly 3 天试用 $0.29（埋点 27）→ 支付中…',1100);setTimeout(()=>payCloseout('Welcome to Pro — 30 credits added'),1200)};
   phone.appendChild(ov);
 }
 function renderGate(kind){
