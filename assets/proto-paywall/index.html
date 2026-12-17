@@ -95,6 +95,7 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;b
 </style></head><body>
 <div class="panel"><h3>场景</h3><div class="chips">
 <button class="chip on" data-s="main">主会员页（设置入口）</button>
+<button class="chip" data-s="first">首启：引导页 → 试用动画 → 会员页</button>
 <button class="chip" data-s="unlock">结果解锁会员页（月档）</button>
 <button class="chip" data-s="gate">生成积分不足拦截</button>
 <button class="chip" data-s="credits-member">积分页（会员）</button>
@@ -134,7 +135,8 @@ function render(){
     state.scenario='main';syncChips('main');
     return;
   }
-  if(state.scenario==='main')renderMain(false);
+  if(state.scenario==='first')renderFirst();
+  else if(state.scenario==='main')renderMain(false);
   else if(state.scenario==='unlock')renderMain(true);
   else if(state.scenario==='gate')renderCredits(false);
   else if(state.scenario==='credits-member')renderCredits(true);
@@ -151,6 +153,40 @@ function renderLoading(){
 function renderHome(msg){
   const sc=esc(`<div class="screen" style="align-items:center;justify-content:center;color:#fff"><div style="color:#9a93ab;font-size:13.5px;padding:0 40px;text-align:center;line-height:1.7">${msg}<br><br><button class="obtn" style="border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:13px;border-radius:999px;padding:9px 22px;cursor:pointer" onclick="location.reload()">重新进入会员页</button></div></div>`);
   phone.appendChild(sc);
+}
+let fseq=0;
+function renderFirst(){
+  const id=++fseq;state.trialOn=true;tier='weekly';
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="align-items:center;justify-content:center;color:#fff"><div style="font-size:34px;font-weight:800">Tattoo<em style="color:#e0504a;font-style:normal">✦</em></div><div style="font-size:12px;color:#9a93ab;margin-top:10px">Design &amp; Preview Tattoos</div><div class="spin" style="margin-top:40px"></div></div>`);
+  phone.appendChild(sc);
+  setTimeout(()=>{if(id===fseq)renderOnb(1,id)},1400);
+}
+function renderOnb(n,id){
+  phone.innerHTML='';
+  const P=[['../gal-design-wolf.jpg','AI Create','Turn your ideas into tattoo art','Describe it or add a photo, and get unique designs in seconds.','Continue'],['../paywall-hero.jpg','Fit to Skin','See it on your body before you commit','Try designs on your skin and preview the real look.','Get Started']][n-1];
+  const sc=esc(`<div class="screen" style="padding:0 20px;color:#fff;background:radial-gradient(120% 60% at 50% 0%,#2a2038,#0f0d16 70%)">
+  <div style="display:flex;justify-content:flex-end;padding-top:46px"><div class="xc" data-a="x" style="position:static">${xsvg()}</div></div>
+  <div style="margin-top:14px;height:330px;border-radius:22px;overflow:hidden;position:relative;background:#e9e6ee"><img src="${P[0]}" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;left:12px;bottom:12px;background:rgba(15,13,22,.72);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700">${P[1]}</span></div>
+  <div style="text-align:center;font-size:24px;font-weight:800;line-height:1.2;margin-top:26px">${P[2]}</div>
+  <div style="text-align:center;font-size:12.5px;color:#c9c3d6;margin-top:10px;line-height:1.5;padding:0 14px">${P[3]}</div>
+  <div style="flex:1"></div>
+  <div style="display:flex;justify-content:center;gap:7px"><b style="width:${n==1?20:7}px;height:7px;border-radius:9px;background:${n==1?'#fff':'rgba(255,255,255,.25)'}"></b><b style="width:${n==2?20:7}px;height:7px;border-radius:9px;background:${n==2?'#fff':'rgba(255,255,255,.25)'}"></b></div>
+  <button class="cta" data-a="next" style="margin:16px 0 34px;background:#fff;color:#0f0d16">${P[4]}</button></div>`);
+  sc.querySelector('[data-a=x]').onclick=()=>{toast('引导页关闭点击（埋点 45）→ 试用开启动画',1200);renderTrialAnim(id)};
+  sc.querySelector('[data-a=next]').onclick=()=>n==1?renderOnb(2,id):renderTrialAnim(id);
+  phone.appendChild(sc);
+}
+function renderTrialAnim(id){
+  phone.innerHTML='';
+  const sc=esc(`<div class="screen" style="align-items:center;justify-content:center;color:#fff;background:#0f0d16;overflow:hidden">
+  <style>@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes rg{0%{transform:scale(.4);opacity:.8}100%{transform:scale(2.2);opacity:0}}@keyframes up{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}</style>
+  <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(224,80,74,.4),transparent 65%)"></div>
+  <div style="position:absolute;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,217,138,.5);animation:rg 1.6s ease-out infinite"></div>
+  <div style="width:112px;height:112px;border-radius:30px;background:linear-gradient(145deg,#ff7a6e,#e0504a);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .7s ease-out both;box-shadow:0 14px 36px rgba(224,80,74,.5);position:relative"><div style="font-size:54px;font-weight:900;line-height:1">3</div><div style="font-size:12px;font-weight:800;letter-spacing:.14em">DAY TRIAL</div></div>
+  <div style="font-size:23px;font-weight:800;text-align:center;line-height:1.25;margin-top:30px;animation:up .6s .5s ease-out both">Your 3-day trial<br>is ready</div></div>`);
+  phone.appendChild(sc);
+  setTimeout(()=>{if(id===fseq){toast('试用开启动画展示（埋点 46）→ 自动进入会员页，默认试用开',1500);renderMain(false)}},2000);
 }
 function payCloseout(msg){
   toast(msg+'（支付成功 · 埋点 32）',1700);
